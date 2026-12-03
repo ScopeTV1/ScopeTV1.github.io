@@ -403,7 +403,7 @@
     }
 
     nav a:global(.is-active) {
-        border-bottom-color: #9ad7ff;
+        box-shadow: inset 0 -2px 0 #9ad7ff;
         color: #e7f1f8;
     }
 

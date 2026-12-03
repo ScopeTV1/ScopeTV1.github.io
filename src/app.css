@@ -28,9 +28,9 @@ a {
 }
 
 html.enhance .reveal {
-    opacity: 0;
-    transform: translateY(10px);
-    transition: opacity 0.55s ease, transform 0.55s ease;
+    opacity: 0.82;
+    transform: translateY(8px);
+    transition: opacity 0.45s ease, transform 0.45s ease;
 }
 
 html.enhance .reveal.is-in {
