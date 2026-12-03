@@ -24,8 +24,8 @@
                 <a href="#software">Software</a>
                 <a href="#practice">Practice</a>
                 <a href="#contact">Contact</a>
-                <a href={person.github} target="_blank" rel="noreferrer">GitHub</a>
-                <a href={person.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+                <a href={person.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href={person.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
             </nav>
         </div>
     </header>
@@ -33,57 +33,56 @@
     <main>
         <section class="hero wrap" id="top" aria-labelledby="hero-title">
             <div class="hero-copy">
+                <a
+                    class="avatar-link"
+                    href={person.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    <picture>
+                        <source srcset={person.avatar} type="image/webp" />
+                        <img
+                            class="avatar"
+                            src={person.avatarFallback}
+                            alt="Luis Mauel on GitHub"
+                            width="320"
+                            height="320"
+                        />
+                    </picture>
+                </a>
                 <p class="kicker">Plate 01 · Hardware first</p>
                 <h1 id="hero-title">Make the<br />concept<br /><span>reality.</span></h1>
                 <p class="role">{person.role}</p>
                 <p class="position">{person.positioning}</p>
                 <p class="deck">{person.status}</p>
             </div>
-            <div class="hero-side">
-                <figure>
-                    <picture>
-                        <source srcset={person.portrait} type="image/webp" />
-                        <img
-                            src={person.portraitFallback}
-                            alt={person.portraitAlt}
-                            width="800"
-                            height="800"
-                        />
-                    </picture>
-                    <figcaption>Fig. 01 · Field photograph. Not a build photo.</figcaption>
-                </figure>
-                <aside class="spec" aria-label="Status">
-                    <p class="spec-label">Status block</p>
-                    <dl>
-                        <div>
-                            <dt>Employer</dt>
-                            <dd>BDO Belgium</dd>
-                        </div>
-                        <div>
-                            <dt>Role</dt>
-                            <dd>Software Engineer</dd>
-                        </div>
-                        <div>
-                            <dt>First build</dt>
-                            <dd>Recon Plane</dd>
-                        </div>
-                        <div>
-                            <dt>Ordered</dt>
-                            <dd>Nothing</dd>
-                        </div>
-                        <div>
-                            <dt>Flown</dt>
-                            <dd>No</dd>
-                        </div>
-                    </dl>
-                </aside>
-            </div>
+            <aside class="spec" aria-label="Status">
+                <p class="spec-label">Title block</p>
+                <dl>
+                    <div>
+                        <dt>Employer</dt>
+                        <dd>BDO Belgium</dd>
+                    </div>
+                    <div>
+                        <dt>Role</dt>
+                        <dd>Software Engineer</dd>
+                    </div>
+                    <div>
+                        <dt>First build</dt>
+                        <dd>Recon Plane</dd>
+                    </div>
+                    <div>
+                        <dt>Stage</dt>
+                        <dd>Design</dd>
+                    </div>
+                </dl>
+            </aside>
         </section>
 
         <section class="band wrap" id="hardware" aria-labelledby="hardware-title">
             <div class="band-head">
                 <h2 id="hardware-title">02 · Hardware</h2>
-                <p>Most of this is planned or drawn. The ESP32 counter is the only hardware that has run.</p>
+                <p>Drawn airframes, and one bench-tested circuit.</p>
             </div>
             <ol>
                 {#each hardware as project}
@@ -93,13 +92,11 @@
                             <div class="body">
                                 <div class="title-row">
                                     <h3>{project.title}</h3>
-                                    <p class="domain">{project.domain}</p>
+                                    <p class="stage"><span>Stage</span> {project.stage}</p>
                                 </div>
-                                <p class="state">{project.state}</p>
+                                <p class="domain">{project.domain}</p>
                                 <p class="summary">{project.summary}</p>
-                                <p class="todo"><span>TODO</span> {project.todo}</p>
                             </div>
-                            <p class="stamp">{project.status}</p>
                         </article>
                     </li>
                 {/each}
@@ -118,12 +115,12 @@
                         <div class="body">
                             <div class="title-row">
                                 <h3>{bdo.title}</h3>
-                                <p class="domain">{bdo.domain}</p>
+                                <p class="stage"><span>Stage</span> {bdo.stage}</p>
                             </div>
+                            <p class="domain">{bdo.domain}</p>
                             <p class="summary">{bdo.body}</p>
                             <p class="tech">{bdo.tech}</p>
                         </div>
-                        <p class="stamp">{bdo.status}</p>
                     </article>
                 </li>
                 {#each software as project}
@@ -133,18 +130,16 @@
                             <div class="body">
                                 <div class="title-row">
                                     <h3>{project.title}</h3>
-                                    <p class="domain">{project.domain}</p>
+                                    <p class="stage"><span>Stage</span> {project.stage}</p>
                                 </div>
-                                <p class="state">{project.state}</p>
+                                <p class="domain">{project.domain}</p>
                                 <p class="summary">{project.summary}</p>
                                 {#if project.href}
                                     <p class="source">
-                                        <a href={project.href} target="_blank" rel="noreferrer">{project.hrefLabel}</a>
+                                        <a href={project.href} target="_blank" rel="noopener noreferrer">{project.hrefLabel}</a>
                                     </p>
                                 {/if}
-                                <p class="todo"><span>TODO</span> {project.todo}</p>
                             </div>
-                            <p class="stamp">{project.status}</p>
                         </article>
                     </li>
                 {/each}
@@ -172,13 +167,13 @@
             </div>
             <ul class="contact">
                 <li>
-                    <a href={person.github} target="_blank" rel="noreferrer">
+                    <a href={person.github} target="_blank" rel="noopener noreferrer">
                         <span>GitHub</span>
                         <strong>{person.githubLabel}</strong>
                     </a>
                 </li>
                 <li>
-                    <a href={person.linkedin} target="_blank" rel="noreferrer">
+                    <a href={person.linkedin} target="_blank" rel="noopener noreferrer">
                         <span>LinkedIn</span>
                         <strong>{person.linkedinLabel}</strong>
                     </a>
@@ -259,14 +254,11 @@
     .kicker,
     .spec-label,
     .domain,
-    .state,
-    .stamp,
+    .stage,
     .idx,
-    .todo span,
     .tools h3,
     .contact span,
-    footer,
-    figcaption {
+    footer {
         font-family: "IBM Plex Mono", ui-monospace, monospace;
     }
 
@@ -308,6 +300,38 @@
         gap: 28px;
         padding-bottom: 12px;
         padding-top: 36px;
+    }
+
+    .avatar-link {
+        border-radius: 18px;
+        display: block;
+        height: 96px;
+        line-height: 0;
+        margin: 0 0 20px;
+        width: 96px;
+    }
+
+    .avatar {
+        aspect-ratio: 1;
+        background: #0d2138;
+        border: 1px solid rgba(154, 215, 255, 0.55);
+        border-radius: 16px;
+        display: block;
+        height: 96px;
+        object-fit: cover;
+        object-position: center;
+        width: 96px;
+    }
+
+    .avatar-link:hover .avatar,
+    .avatar-link:focus-visible .avatar {
+        border-color: #9ad7ff;
+        box-shadow: 0 0 0 4px rgba(154, 215, 255, 0.35);
+    }
+
+    .avatar-link:focus-visible {
+        outline: 2px solid #9ad7ff;
+        outline-offset: 4px;
     }
 
     .kicker,
@@ -354,24 +378,6 @@
         color: #d5e4ee;
         margin: 10px 0 0;
         max-width: 44rem;
-    }
-
-    figure {
-        margin: 0;
-    }
-
-    img {
-        aspect-ratio: 16 / 10;
-        object-fit: cover;
-        object-position: center 62%;
-        width: 100%;
-        border: 1px solid rgba(154, 215, 255, 0.45);
-    }
-
-    figcaption {
-        color: #b7c9d6;
-        font-size: 0.8125rem;
-        margin-top: 8px;
     }
 
     .spec {
@@ -448,10 +454,11 @@
     }
 
     .title-row {
-        align-items: baseline;
+        align-items: center;
         display: flex;
         flex-wrap: wrap;
-        gap: 6px 14px;
+        gap: 8px 16px;
+        justify-content: space-between;
     }
 
     h3 {
@@ -463,10 +470,24 @@
     }
 
     .domain {
-        margin: 0;
+        margin: 6px 0 0;
     }
 
-    .state,
+    .stage {
+        border: 1px solid rgba(154, 215, 255, 0.4);
+        color: #e7f1f8;
+        font-size: 0.8125rem;
+        letter-spacing: 0.04em;
+        margin: 0;
+        padding: 5px 8px;
+        white-space: nowrap;
+    }
+
+    .stage span {
+        color: #9ad7ff;
+        margin-right: 6px;
+    }
+
     .tech {
         color: #9ad7ff;
         font-family: "IBM Plex Mono", ui-monospace, monospace;
@@ -476,33 +497,6 @@
 
     .source {
         margin: 12px 0 0;
-    }
-
-    .todo {
-        color: #d5e4ee;
-        margin: 12px 0 0;
-    }
-
-    .todo span {
-        border: 1px solid #9ad7ff;
-        color: #9ad7ff;
-        display: inline-block;
-        font-size: 0.75rem;
-        letter-spacing: 0.08em;
-        margin-right: 8px;
-        padding: 2px 6px;
-    }
-
-    .stamp {
-        border: 1px solid rgba(154, 215, 255, 0.6);
-        color: #e7f1f8;
-        font-size: 0.75rem;
-        height: fit-content;
-        letter-spacing: 0.08em;
-        margin: 2px 0 0;
-        padding: 6px 8px;
-        text-transform: uppercase;
-        width: fit-content;
     }
 
     .tools {
@@ -569,7 +563,7 @@
     }
 
     section {
-        scroll-margin-top: 96px;
+        scroll-margin-top: 11.5rem;
     }
 
     @media (min-width: 720px) {
@@ -578,8 +572,10 @@
             gap: 8px;
         }
 
-        article {
-            grid-template-columns: auto minmax(0, 1fr) auto;
+        .avatar-link,
+        .avatar {
+            height: 112px;
+            width: 112px;
         }
 
         .tools {
@@ -593,13 +589,23 @@
 
     @media (min-width: 1000px) {
         .hero {
-            align-items: end;
-            grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.72fr);
-            gap: 40px;
+            align-items: start;
+            grid-template-columns: minmax(0, 1.4fr) minmax(280px, 24rem);
+            gap: 48px;
         }
 
-        img {
-            aspect-ratio: 4 / 5;
+        .avatar-link,
+        .avatar {
+            height: 128px;
+            width: 128px;
+        }
+
+        .spec {
+            margin-top: 0;
+        }
+
+        section {
+            scroll-margin-top: 6rem;
         }
 
         .tools {
