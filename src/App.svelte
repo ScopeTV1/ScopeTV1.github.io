@@ -1,5 +1,105 @@
 <script>
+    import { onMount } from "svelte";
     import { person, hardware, bdo, software, practice } from "./content.js";
+
+    onMount(() => {
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const fine = window.matchMedia("(pointer: fine)").matches;
+        const sheet = document.querySelector(".sheet");
+        const hero = document.getElementById("top");
+        const readout = hero?.querySelector(".readout");
+        const reveals = [...document.querySelectorAll("[data-reveal]")];
+        const sections = [...document.querySelectorAll("main section[id]")].filter((section) =>
+            ["hardware", "software", "practice", "contact"].includes(section.id),
+        );
+        const navLinks = [...document.querySelectorAll("nav a[href^='#']")];
+        const ratios = new Map();
+        let frame = 0;
+        let revealObserver;
+        let sectionObserver;
+
+        const setActive = (id) => {
+            for (const link of navLinks) {
+                const on = link.getAttribute("href") === `#${id}`;
+                link.classList.toggle("is-active", on);
+                if (on) link.setAttribute("aria-current", "true");
+                else link.removeAttribute("aria-current");
+            }
+        };
+
+        if (reduce) {
+            for (const node of reveals) node.classList.add("is-in");
+        } else {
+            for (const node of reveals) {
+                const rect = node.getBoundingClientRect();
+                if (rect.top < window.innerHeight * 0.92 && rect.bottom > 0) {
+                    node.classList.add("is-in");
+                }
+            }
+            document.documentElement.classList.add("enhance");
+            revealObserver = new IntersectionObserver(
+                (entries) => {
+                    for (const entry of entries) {
+                        if (!entry.isIntersecting) continue;
+                        entry.target.classList.add("is-in");
+                        revealObserver.unobserve(entry.target);
+                    }
+                },
+                { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+            );
+            for (const node of reveals) {
+                if (!node.classList.contains("is-in")) revealObserver.observe(node);
+            }
+        }
+
+        sectionObserver = new IntersectionObserver(
+            (entries) => {
+                for (const entry of entries) {
+                    ratios.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0);
+                }
+                let best = "";
+                let bestRatio = 0;
+                for (const [id, ratio] of ratios) {
+                    if (ratio > bestRatio) {
+                        best = id;
+                        bestRatio = ratio;
+                    }
+                }
+                setActive(best);
+            },
+            { rootMargin: "-28% 0px -52% 0px", threshold: [0.1, 0.25, 0.5, 0.75] },
+        );
+        for (const section of sections) sectionObserver.observe(section);
+
+        const onPointer = (event) => {
+            if (!readout || !hero) return;
+            const rect = hero.getBoundingClientRect();
+            const x = Math.round(((event.clientX - rect.left) / rect.width) * 1000);
+            const y = Math.round(((event.clientY - rect.top) / rect.height) * 1000);
+            const cx = String(Math.max(0, Math.min(999, x))).padStart(3, "0");
+            const cy = String(Math.max(0, Math.min(999, y))).padStart(3, "0");
+            readout.textContent = `X ${cx}  Y ${cy}`;
+        };
+        if (!reduce && fine && hero) hero.addEventListener("pointermove", onPointer);
+
+        const onScroll = () => {
+            if (frame) return;
+            frame = requestAnimationFrame(() => {
+                frame = 0;
+                const shift = Math.max(-14, Math.min(14, window.scrollY * 0.025));
+                sheet?.style.setProperty("--grid-shift", `${shift}px`);
+            });
+        };
+        if (!reduce) window.addEventListener("scroll", onScroll, { passive: true });
+
+        return () => {
+            revealObserver?.disconnect();
+            sectionObserver.disconnect();
+            hero?.removeEventListener("pointermove", onPointer);
+            window.removeEventListener("scroll", onScroll);
+            cancelAnimationFrame(frame);
+        };
+    });
 </script>
 
 <svelte:head>
@@ -33,6 +133,13 @@
     <main>
         <section class="hero wrap" id="top" aria-labelledby="hero-title">
             <div class="hero-copy">
+                <p class="kicker">Plate 01 · Hardware first</p>
+                <h1 id="hero-title">Make the<br />concept<br /><span>reality.</span></h1>
+                <p class="role">{person.role}</p>
+                <p class="position">{person.positioning}</p>
+                <p class="deck">{person.status}</p>
+            </div>
+            <aside class="spec" aria-label="Status">
                 <a
                     class="avatar-link"
                     href={person.github}
@@ -50,14 +157,11 @@
                         />
                     </picture>
                 </a>
-                <p class="kicker">Plate 01 · Hardware first</p>
-                <h1 id="hero-title">Make the<br />concept<br /><span>reality.</span></h1>
-                <p class="role">{person.role}</p>
-                <p class="position">{person.positioning}</p>
-                <p class="deck">{person.status}</p>
-            </div>
-            <aside class="spec" aria-label="Status">
-                <p class="spec-label">Title block</p>
+                <div class="spec-body">
+                <p class="spec-label">
+                    Title block
+                    <span class="readout" aria-hidden="true">X 000  Y 000</span>
+                </p>
                 <dl>
                     <div>
                         <dt>Employer</dt>
@@ -76,18 +180,20 @@
                         <dd>Design</dd>
                     </div>
                 </dl>
+                </div>
             </aside>
         </section>
 
         <section class="band wrap" id="hardware" aria-labelledby="hardware-title">
-            <div class="band-head">
+            <div class="band-head reveal" data-reveal>
                 <h2 id="hardware-title">02 · Hardware</h2>
                 <p>Drawn airframes, and one bench-tested circuit.</p>
             </div>
             <ol>
                 {#each hardware as project}
                     <li>
-                        <article>
+                        <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+                        <article class="reveal" data-reveal tabindex="0">
                             <p class="idx">{project.index}</p>
                             <div class="body">
                                 <div class="title-row">
@@ -104,13 +210,14 @@
         </section>
 
         <section class="band wrap" id="software" aria-labelledby="software-title">
-            <div class="band-head">
+            <div class="band-head reveal" data-reveal>
                 <h2 id="software-title">03 · Software</h2>
                 <p>In balance with the hardware. Work first, then own projects.</p>
             </div>
             <ol>
                 <li>
-                    <article>
+                    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+                    <article class="reveal" data-reveal tabindex="0">
                         <p class="idx">{bdo.index}</p>
                         <div class="body">
                             <div class="title-row">
@@ -125,7 +232,8 @@
                 </li>
                 {#each software as project}
                     <li>
-                        <article>
+                        <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+                        <article class="reveal" data-reveal tabindex="0">
                             <p class="idx">{project.index}</p>
                             <div class="body">
                                 <div class="title-row">
@@ -147,11 +255,11 @@
         </section>
 
         <section class="band wrap" id="practice" aria-labelledby="practice-title">
-            <div class="band-head">
+            <div class="band-head reveal" data-reveal>
                 <h2 id="practice-title">04 · Practice</h2>
                 <p>Tools on my own builds.</p>
             </div>
-            <ul class="tools">
+            <ul class="tools reveal" data-reveal>
                 {#each practice as item}
                     <li>
                         <h3>{item.label}</h3>
@@ -162,10 +270,10 @@
         </section>
 
         <section class="band wrap" id="contact" aria-labelledby="contact-title">
-            <div class="band-head">
+            <div class="band-head reveal" data-reveal>
                 <h2 id="contact-title">05 · Contact</h2>
             </div>
-            <ul class="contact">
+            <ul class="contact reveal" data-reveal>
                 <li>
                     <a href={person.github} target="_blank" rel="noopener noreferrer">
                         <span>GitHub</span>
@@ -198,6 +306,11 @@
             linear-gradient(rgba(154, 215, 255, 0.09) 1px, transparent 1px),
             linear-gradient(90deg, rgba(154, 215, 255, 0.09) 1px, transparent 1px);
         background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+        background-position:
+            0 var(--grid-shift, 0px),
+            var(--grid-shift, 0px) 0,
+            0 calc(var(--grid-shift, 0px) * 0.45),
+            calc(var(--grid-shift, 0px) * 0.45) 0;
         color: #e7f1f8;
         font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
         font-size: 1.0625rem;
@@ -278,6 +391,7 @@
     nav a,
     .source a,
     .contact a {
+        border-bottom: 1px solid transparent;
         color: #9ad7ff;
         display: inline-flex;
         align-items: center;
@@ -288,6 +402,11 @@
         text-decoration: none;
     }
 
+    nav a:global(.is-active) {
+        border-bottom-color: #9ad7ff;
+        color: #e7f1f8;
+    }
+
     nav a:hover,
     .source a:hover,
     .contact a:hover {
@@ -296,9 +415,10 @@
     }
 
     .hero {
+        align-items: center;
         display: grid;
         gap: 28px;
-        padding-bottom: 12px;
+        padding-bottom: 20px;
         padding-top: 36px;
     }
 
@@ -306,8 +426,9 @@
         border-radius: 18px;
         display: block;
         height: 96px;
+        justify-self: center;
         line-height: 0;
-        margin: 0 0 20px;
+        margin: 0;
         width: 96px;
     }
 
@@ -381,16 +502,40 @@
     }
 
     .spec {
+        align-items: center;
         border: 1px solid rgba(154, 215, 255, 0.45);
-        margin-top: 16px;
-        padding: 14px 14px 6px;
+        display: grid;
+        gap: 14px 16px;
+        grid-template-columns: 96px minmax(0, 1fr);
+        margin-top: 0;
+        padding: 14px;
+    }
+
+    .spec-body {
+        min-width: 0;
+    }
+
+    .spec-label {
+        align-items: baseline;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        justify-content: space-between;
+    }
+
+    .readout {
+        color: #b7c9d6;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.03em;
+        text-align: right;
+        text-transform: none;
     }
 
     .spec dl {
         margin: 0;
     }
 
-    .spec div {
+    .spec dl > div {
         border-top: 1px solid rgba(154, 215, 255, 0.22);
         display: grid;
         gap: 2px;
@@ -445,6 +590,32 @@
         gap: 8px 16px;
         grid-template-columns: auto minmax(0, 1fr);
         padding: 18px 0 20px;
+        position: relative;
+    }
+
+    article::after {
+        background: #9ad7ff;
+        bottom: 0;
+        content: "";
+        height: 2px;
+        left: 0;
+        position: absolute;
+        right: 0;
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 0.4s ease;
+    }
+
+    article:hover::after,
+    article:focus-visible::after,
+    article:focus-within::after {
+        transform: scaleX(1);
+    }
+
+    article:hover .idx,
+    article:focus-visible .idx,
+    article:focus-within .idx {
+        color: #e7f1f8;
     }
 
     .idx {
@@ -567,9 +738,13 @@
     }
 
     @media (min-width: 720px) {
-        .spec div {
-            grid-template-columns: 9.5rem minmax(0, 1fr);
+        .spec dl > div {
+            grid-template-columns: 8.5rem minmax(0, 1fr);
             gap: 8px;
+        }
+
+        .spec {
+            grid-template-columns: 112px minmax(0, 1fr);
         }
 
         .avatar-link,
@@ -589,19 +764,20 @@
 
     @media (min-width: 1000px) {
         .hero {
-            align-items: start;
-            grid-template-columns: minmax(0, 1.4fr) minmax(280px, 24rem);
-            gap: 48px;
+            align-items: center;
+            grid-template-columns: minmax(0, 1fr) minmax(380px, 460px);
+            gap: 56px;
+        }
+
+        .spec {
+            grid-template-columns: 128px minmax(0, 1fr);
+            margin-top: 0;
         }
 
         .avatar-link,
         .avatar {
             height: 128px;
             width: 128px;
-        }
-
-        .spec {
-            margin-top: 0;
         }
 
         section {

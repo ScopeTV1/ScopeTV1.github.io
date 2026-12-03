@@ -27,6 +27,17 @@ a {
     outline-offset: 3px;
 }
 
+html.enhance .reveal {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+html.enhance .reveal.is-in {
+    opacity: 1;
+    transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;
