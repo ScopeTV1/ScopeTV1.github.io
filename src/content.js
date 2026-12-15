@@ -25,9 +25,9 @@ export const person = {
     linkedin: "https://be.linkedin.com/in/luismauel",
     linkedinLabel: "linkedin.com/in/luismauel",
     tagline: "Software meets hardware in the age of AI.",
-    role: "Software Engineer at BDO Belgium.",
+    role: "Software Developer, Data and AI, at BDO Belgium.",
     positioning:
-        "I build software for a living and I am learning to build the hardware too: my own sensors, embedded systems and drones.",
+        "I build data, automation and AI solutions in-house, close to users and production, and I am building the hardware side too: sensors, embedded systems and drones.",
     avatar: `${import.meta.env.BASE_URL}images/luis-github.webp`,
     avatarFallback: `${import.meta.env.BASE_URL}images/luis-github.jpg`,
 };
@@ -38,7 +38,7 @@ export const bdo = {
     title: "Work at BDO",
     domain: "Software",
     stage: "Production",
-    body: "Software Engineer at BDO Belgium. I build web applications end to end, from first idea to production, on Azure cloud platforms, for internal teams and for clients: business tools, data-platform software (APIs, data storage, identity, applied AI features) and business-process workflows.",
+    body: "Software Developer, Data and AI, at BDO Belgium. I build web applications end to end, from first idea to production, on Azure cloud platforms, for internal teams and for clients: business tools, data-platform software (APIs, data storage, identity, applied AI features) and business-process workflows.",
     tech: "Tech: React, Svelte, Azure, web APIs, authentication, SQL.",
 };
 
@@ -69,22 +69,31 @@ export const software = [
         title: "Home server / Home Assistant",
         domain: "Software",
         stage: "In use",
-        summary: "A home server running Home Assistant.",
+        summary: "Home Assistant on a home server: data logging, automations and a dashboard, in daily use.",
+    },
+    {
+        index: "05",
+        slug: "server-build",
+        title: "Building the home server",
+        domain: "Linux · Containers · Backups",
+        stage: "In use",
+        summary:
+            "The machine under the home setup, reinstalled and rebuilt from scratch in November 2026: Ubuntu Server, each service in its own rootless container stack, encrypted nightly backups and a written way to rebuild it from zero.",
     },
 ];
 
 export const hardware = [
     {
-        index: "05",
-        slug: "home-sensors",
-        title: "Own sensors for the home",
-        domain: "Sensors · Embedded",
-        stage: "Planned",
+        index: "06",
+        slug: "esp32-builds",
+        title: "ESP32 builds and sensors",
+        domain: "Embedded · Sensors",
+        stage: "Bench-tested",
         summary:
-            "My own light, temperature and motion sensors for the home, on ESP32 boards, reporting into my home server alongside the Zigbee network I already run. The same building blocks carry over to production environments. Some parts are on hand, nothing is built yet.",
+            "Small projects on the bench with ESP32 boards: circuits and the Rust code behind them. The pieces are the same ones used in production environments: a sensor node, a radio link, data collection.",
     },
     {
-        index: "06",
+        index: "07",
         slug: "recon-plane",
         title: "Recon Plane",
         domain: "Drones · Robotics",

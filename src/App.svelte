@@ -1,4 +1,5 @@
 <script>
+    import ServerDiagrams from "./ServerDiagrams.svelte";
     import { tick } from "svelte";
     import { person, hardware, bdo, software, practice, projects } from "./content.js";
     import { details } from "./details.js";
@@ -195,6 +196,10 @@
                     {/each}
                 </dl>
 
+                {#if detail.diagrams}
+                    <ServerDiagrams />
+                {/if}
+
                 {#if detail.map}
                     {@const map = detail.map}
                     <section class="block map-block" aria-labelledby="map-title">
@@ -242,6 +247,24 @@
                                 <div><dt>{label}</dt><dd>{text}</dd></div>
                             {/each}
                         </dl>
+                    </section>
+                {/if}
+
+                {#if detail.minis}
+                    <section class="block minis" aria-labelledby="minis-title">
+                        <h2 id="minis-title">Smaller projects</h2>
+                        <ul class="mini-list">
+                            {#each detail.minis as mini}
+                                <li>
+                                    <div class="mini-head">
+                                        <h3>{mini.title}</h3>
+                                        <p class="stage"><span>Stage</span> {mini.stage}</p>
+                                    </div>
+                                    <p class="mini-text">{mini.text}</p>
+                                    {#if mini.tags}<p class="tech">{mini.tags}</p>{/if}
+                                </li>
+                            {/each}
+                        </ul>
                     </section>
                 {/if}
 
@@ -306,7 +329,7 @@
                 href={person.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Luis Mauel on GitHub: Software Engineer at BDO Belgium"
+                aria-label="Luis Mauel on GitHub: Software Developer, Data and AI, at BDO Belgium"
             >
                 <picture>
                     <source srcset={person.avatar} type="image/webp" />
@@ -320,7 +343,7 @@
                 </picture>
                 <span class="who-text">
                     <strong>Luis Mauel</strong>
-                    <span>Software Engineer · BDO Belgium</span>
+                    <span>Software Developer, Data and AI · BDO Belgium</span>
                 </span>
                 <span class="who-go" aria-hidden="true">GitHub <i>↗</i></span>
             </a>
@@ -329,7 +352,6 @@
         <section class="band wrap" id="software" aria-labelledby="software-title">
             <div class="band-head reveal" data-reveal>
                 <h2 id="software-title">01 · Software</h2>
-                <p>Where my experience is today: work first, then my own projects.</p>
             </div>
             <ol>
                 <li>
@@ -375,8 +397,8 @@
             <div class="band-head reveal" data-reveal>
                 <h2 id="hardware-title">02 · Hardware</h2>
                 <p>
-                    Where I am heading: my own sensors, embedded systems and drones. At home I work with
-                    ESP32 boards and small circuits to learn how it all works.
+                    Software meets hardware where machines produce data. At home I work with ESP32 boards
+                    and small circuits, to understand the hardware behind the data my software uses.
                 </p>
             </div>
             <ol>
@@ -580,9 +602,13 @@
             box-shadow 0.25s ease,
             transform 0.25s ease;
     }
+    .who picture {
+        flex: none;
+    }
     .who-text {
         display: grid;
         line-height: 1.3;
+        min-width: 0;
     }
     .who-text strong {
         font-size: 1.15rem;
@@ -1050,6 +1076,30 @@
     }
     .block.map-block {
         max-width: none;
+    }
+    .block.minis {
+        max-width: none;
+    }
+    .block ul.mini-list {
+        list-style: none;
+        margin: 12px 0 0;
+        padding: 0;
+    }
+    .mini-list li {
+        border: 1px solid rgba(154, 215, 255, 0.45);
+        margin: 0 0 12px;
+        padding: 14px 16px 16px;
+    }
+    .mini-head {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        justify-content: space-between;
+    }
+    .block p.mini-text {
+        margin-top: 8px;
+        max-width: 46rem;
     }
     .map-note {
         color: #b7c9d6;

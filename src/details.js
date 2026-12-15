@@ -9,50 +9,39 @@
  *   lede      one paragraph under the title
  *   facts     [label, value] pairs shown as a spec table
  *   sections  { heading, paragraphs?: [], items?: [], ordered?: bool }
+*   minis     optional smaller projects { title, stage, text, tags }
  *   map       optional system map (home server only): inputs, core, outputs, base
  *   links     external links { label, href }
  *   related   slugs of other project pages
  */
 
 export const details = {
-    "home-sensors": {
-        lede: "My own sensors for the home: light, temperature and motion, built on ESP32 boards and reporting into my home server. It is the hardware work I want to do next, and the same pattern is used in production environments.",
+    "esp32-builds": {
+        lede: "Small projects on the bench with ESP32 boards: circuits and the code behind them. This is how I learn electronics by building, and the pieces are the ones used in production environments.",
         facts: [
-            ["Stage", "Planned, nothing built yet"],
-            ["Sensors", "Light, temperature (and humidity), motion"],
-            ["Boards", "ESP32"],
-            ["Network", "Zigbee, which I already run at home with 13 devices"],
-            ["Data goes to", "Home Assistant on my home server"],
-            ["Parts on hand", "Temperature sensors, light-dependent resistors, resistors, capacitors, breadboard, soldering iron"],
+            ["Boards", "Nano ESP32 (ESP32-S3)"],
+            ["Language", "Rust"],
+            ["Parts", "74HC595 shift register, four-digit display"],
+        ],
+        minis: [
+            {
+                title: "Counter display",
+                stage: "Bench-tested",
+                text: "A counter runs from 0 to 1000 and repeats. It goes out through a 74HC595 shift register into a four-digit display, with leading zeros hidden. Raising the refresh rate removed the visible pulsing. Confirmed working on the bench on 2026-11-10.",
+                tags: "Rust · 74HC595 · four-digit display",
+            },
         ],
         sections: [
             {
-                heading: "What I want to build",
-                items: [
-                    "A light sensor (lux), to see day and night behind glass.",
-                    "A temperature and humidity sensor for the rooms that have none.",
-                    "A motion or presence sensor.",
-                    "Each as a small node: an ESP32, one sensor, a power supply, in a case I design and print.",
-                ],
-            },
-            {
-                heading: "Why my own sensors",
-                paragraphs: [
-                    "Off-the-shelf sensors tell me a number. Building them means I choose the sensor, the sampling, the power budget and how the data is sent, and I see where the errors come from. I already compare sensors on my home server against each other, so I know which questions matter.",
-                ],
-            },
-            {
                 heading: "How it carries over to production",
                 paragraphs: [
-                    "A production line or a plant uses the same pieces: a sensor node, a radio network, data collection into a system that stores and shows it. Learning to build and run that at home, small and cheap, is the same skill at a different scale. I have not done this in a factory yet.",
+                    "A production line or a plant uses the same pieces: a sensor node, a radio network, data collection into a system that stores and shows it. Building and running that small, at home, is the same skill at a different scale.",
                 ],
             },
             {
-                heading: "Open decisions",
-                items: [
-                    "Wi-Fi nodes that report directly, or Zigbee sensors that join the network I already have.",
-                    "Which boards to buy for permanent nodes, so the Nano ESP32 stays free for the plane.",
-                    "Power: mains adapter or battery, and what that does to sampling.",
+                heading: "At home",
+                paragraphs: [
+                    "The home server already runs a Zigbee network with 13 devices and reports into one dashboard, so anything I build can report into it.",
                 ],
             },
         ],
@@ -109,14 +98,15 @@ export const details = {
             },
         ],
         links: [],
-        related: ["home-sensors", "home-server"],
+        related: ["esp32-builds", "home-server"],
     },
 
     bdo: {
         lede: "My day job: building web applications end to end at BDO Belgium, from first idea to production.",
         facts: [
             ["Employer", "BDO Belgium"],
-            ["Role", "Software Engineer"],
+            ["Role", "Software Developer, Data and AI"],
+            ["Time there", "About one year"],
             ["Stage", "Production"],
             ["Stack", "React, Svelte, Azure, web APIs, authentication, SQL"],
         ],
@@ -207,13 +197,47 @@ export const details = {
         related: ["bdo", "klj-eynatten"],
     },
 
+    "server-build": {
+        lede: "The machine under my home setup, from installing Ubuntu to separate services and restoring from backups. Home Assistant is one of the things that runs on it.",
+        facts: [
+            ["Stage", "In use, rebuilt from scratch in November 2026"],
+            ["Services", "Rootless Podman with Quadlet, managed by systemd"],
+            ["Access", "SSH keys, firewall, private VPN, nothing exposed to the internet"],
+        ],
+        diagrams: true,
+        sections: [
+            {
+                heading: "Changing it safely",
+                paragraphs: [
+                    "Configuration lives in Git. One small root-owned script checks a stack, installs its container definitions and restarts only that stack. Every change gets a changelog line.",
+                ],
+            },
+            {
+                heading: "What I learned",
+                items: [
+                    "Keep system, service data and backups on separate disks, so one full or failed disk cannot take the rest down.",
+                    "Mount by UUID, never by device name.",
+                    "A backup only counts if I know where the key is and have tried restoring.",
+                ],
+            },
+            {
+                heading: "How I work on it with AI",
+                paragraphs: [
+                    "I decide the design and review what changes. AI coding agents help write and run changes. Destructive steps need my approval, and I keep the passwords and the backup key myself.",
+                ],
+            },
+        ],
+        links: [],
+        related: ["home-server", "esp32-builds"],
+    },
+
     "home-server": {
         lede: "Home Assistant on a small Ubuntu server at home, managed from my Mac over SSH. It is where I try software ideas on something I actually use every day.",
         facts: [
             ["Stage", "In use"],
             ["Software", "Home Assistant on Ubuntu"],
             ["Managed", "Over SSH, config kept in Git"],
-            ["Rebuilt", "From a fresh install, November 2026"],
+            ["Rebuilt", "Server reinstalled 26 Nov 2026, Home Assistant rebuilt on a fresh install by 29 Nov"],
         ],
         sections: [
             {
@@ -279,6 +303,6 @@ export const details = {
             ],
         },
         links: [],
-        related: ["home-sensors", "klj-eynatten"],
+        related: ["server-build", "esp32-builds"],
     },
 };
