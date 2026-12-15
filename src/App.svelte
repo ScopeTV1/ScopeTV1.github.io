@@ -1,1533 +1,1339 @@
 <script>
-    import { onMount } from "svelte";
-    const person = {
-        id: "person",
-        label: "Luis Mauel",
-        eyebrow: "Creative developer",
-        description:
-            "I connect ideas across design, technology, and culture, then turn those connections into clear, useful work.",
-        kind: "person",
+    import { tick } from "svelte";
+    import { person, hardware, bdo, software, practice, projects } from "./content.js";
+    import { details } from "./details.js";
+
+    // Hash routing keeps this a plain static site: #/p/<slug> is a project page,
+    // any other hash (#hardware, #contact, none) is the home page.
+    const baseTitle = "Luis Mauel — ScopeTV1";
+    const parse = (hash) => {
+        const match = hash.match(/^#\/p\/([a-z0-9-]+)\/?$/);
+        return match && details[match[1]] ? match[1] : "";
     };
+    let hash = $state(window.location.hash);
+    const slug = $derived(parse(hash));
+    const at = $derived(projects.findIndex((item) => item.slug === slug));
+    const project = $derived(at >= 0 ? projects[at] : null);
+    const detail = $derived(slug ? details[slug] : null);
+    const prev = $derived(at > 0 ? projects[at - 1] : null);
+    const next = $derived(at >= 0 && at < projects.length - 1 ? projects[at + 1] : null);
+    const related = $derived(
+        detail ? detail.related.map((id) => projects.find((item) => item.slug === id)).filter(Boolean) : [],
+    );
+    const pageTitle = $derived(project ? `${project.title} — Luis Mauel` : baseTitle);
 
-    const categories = [
-        {
-            id: "projects",
-            label: "Projects",
-            eyebrow: "What I make",
-            description:
-                "Selected work where ideas become useful, working experiences.",
-            kind: "category",
-            accent: "#c7634a",
-            symbol: "01",
-            items: [
-                {
-                    id: "scopetv1",
-                    label: "ScopeTV1",
-                    eyebrow: "Interactive portfolio",
-                    description:
-                        "A responsive portfolio built as a navigable map of projects, experience, and engineering practice.",
-                    kind: "item",
-                    showOnOverview: true,
-                    logos: [
-                        "https://www.svgrepo.com/show/354416/svelte-icon.svg",
-                    ],
-                    tags: ["Svelte", "Vite", "Responsive UI"],
-                },
-            ],
-        },
-        {
-            id: "background",
-            label: "Background",
-            eyebrow: "Where I grew",
-            description:
-                "The academic and professional environments that shaped how I think and build.",
-            kind: "category",
-            accent: "#8b7653",
-            symbol: "02",
-            items: [
-                {
-                    id: "universities",
-                    label: "Universities",
-                    eyebrow: "Academic context",
-                    description:
-                        "The places where I developed foundations, explored ideas, and learned to connect disciplines.",
-                    kind: "item",
-                    showOnOverview: true,
-                    icon: "university",
-                    tags: ["Learning", "Research", "Foundations"],
-                },
-                {
-                    id: "companies",
-                    label: "Companies",
-                    eyebrow: "Professional context",
-                    description:
-                        "The teams and organizations where I applied those ideas to practical work and shared outcomes.",
-                    kind: "item",
-                    showOnOverview: true,
-                    icon: "company",
-                    tags: ["Teams", "Delivery", "Collaboration"],
-                },
-            ],
-        },
-        {
-            id: "engineering",
-            label: "Engineering",
-            eyebrow: "How I build",
-            description:
-                "The technical practices I use to move from a concept to something reliable and useful.",
-            kind: "category",
-            accent: "#647b60",
-            symbol: "03",
-            items: [
-                {
-                    id: "development",
-                    label: "Develop",
-                    eyebrow: "Interfaces and applications",
-                    description:
-                        "Building clear, responsive products with SvelteKit, React, HTML, CSS, Java, and Python.",
-                    kind: "item",
-                    showOnOverview: true,
-                    tags: ["SvelteKit", "React", "Java", "Python"],
-                    tools: [
-                        {
-                            id: "sveltekit",
-                            label: "SvelteKit",
-                            description:
-                                "Fast, focused web experiences built with SvelteKit.",
-                            kind: "tool",
-                            logos: [
-                                "https://www.svgrepo.com/show/354416/svelte-icon.svg",
-                            ],
-                        },
-                        {
-                            id: "react",
-                            label: "React",
-                            description:
-                                "Component-driven interfaces for flexible, interactive products.",
-                            kind: "tool",
-                            logos: [
-                                "https://www.svgrepo.com/show/354259/react.svg",
-                            ],
-                        },
-                        {
-                            id: "html-css",
-                            label: "HTML / CSS",
-                            description:
-                                "Structure, typography, and visual systems for the web.",
-                            kind: "tool",
-                            logos: [
-                                "https://www.svgrepo.com/show/452228/html-5.svg",
-                                "https://www.svgrepo.com/show/452185/css-3.svg",
-                            ],
-                        },
-                    ],
-                },
-                {
-                    id: "data-ai",
-                    label: "Data + AI",
-                    eyebrow: "Patterns and intelligence",
-                    description:
-                        "Turning information into insight with SQL, Microsoft Fabric, PySpark, machine learning, and AI-assisted workflows.",
-                    kind: "item",
-                    showOnOverview: true,
-                    tags: ["SQL", "Fabric", "PySpark", "AI / ML"],
-                    tools: [
-                        {
-                            id: "microsoft-fabric",
-                            label: "Microsoft Fabric",
-                            description:
-                                "An analytics platform for bringing data, engineering, and insight together.",
-                            kind: "tool",
-                            logos: ["/logos/microsoft-fabric-color.svg?v=2"],
-                        },
-                        {
-                            id: "sql",
-                            label: "SQL",
-                            description:
-                                "Precise questions, useful structure, and reliable data work.",
-                            kind: "tool",
-                            logos: [
-                                "https://www.svgrepo.com/show/331760/sql-database-generic.svg",
-                            ],
-                        },
-                        {
-                            id: "ai-ml",
-                            label: "AI / ML",
-                            description:
-                                "Models and AI-assisted workflows that turn patterns into useful signals.",
-                            kind: "tool",
-                            logos: [
-                                "https://www.svgrepo.com/show/306500/openai.svg",
-                            ],
-                        },
-                    ],
-                },
-                {
-                    id: "ship",
-                    label: "Ship",
-                    eyebrow: "Delivery and reliability",
-                    description:
-                        "Using Git, GitHub, testing, CI/CD, and deployment workflows to move changes safely into production.",
-                    kind: "item",
-                    showOnOverview: true,
-                    tags: ["GitHub", "Testing", "CI/CD", "Deployment"],
-                    tools: [
-                        {
-                            id: "github",
-                            label: "GitHub",
-                            description:
-                                "Versioned collaboration and a dependable home for delivery workflows.",
-                            kind: "tool",
-                            logos: [
-                                "https://www.svgrepo.com/show/353780/github-icon.svg",
-                            ],
-                        },
-                        {
-                            id: "ci-cd",
-                            label: "CI/CD",
-                            description:
-                                "Automated checks and delivery pipelines that keep releases repeatable.",
-                            kind: "tool",
-                            icon: "cicd",
-                        },
-                        {
-                            id: "testing",
-                            label: "Testing",
-                            description:
-                                "Feedback loops that catch regressions before users do.",
-                            kind: "tool",
-                            icon: "testing",
-                        },
-                        {
-                            id: "deployment",
-                            label: "Deployment",
-                            description:
-                                "Moving tested changes into production with a clear release path.",
-                            kind: "tool",
-                            icon: "deployment",
-                        },
-                    ],
-                },
-            ],
-        },
-    ];
-
-    let view = "overview";
-    let activeCategoryId = null;
-    let focusedItemId = null;
-    let selectedId = person.id;
-    let returnFocusId = null;
-    let viewportWidth = 1200;
-    let viewportHeight = 800;
-    let hasCoarsePointer = false;
-    let scrollProgress = 0;
-    let footerProgress = 0;
-    let isNavigating = false;
-    let hoveredId = null;
-    let transitionTimer;
-    let renderedNodes = [];
-    let renderedEdges = [];
-    let layoutSignature = "";
-    let previousEdges = [];
-    let animationFrame = 0;
-    let scrollAnimationFrame = 0;
-    let cancelActiveScroll = null;
-
-    onMount(() => {
-        const updateViewport = () => {
-            viewportWidth = window.innerWidth;
-            viewportHeight = window.innerHeight;
-            hasCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+    $effect(() => {
+        const onHash = () => {
+            hash = window.location.hash;
         };
+        window.addEventListener("hashchange", onHash);
+        return () => window.removeEventListener("hashchange", onHash);
+    });
 
-        const updateScrollProgress = () => {
-            const graphSection = document.getElementById("graph");
-            const footer = document.getElementById("site-footer");
-            if (!graphSection) {
-                return;
-            }
-
-            const revealStart = window.innerHeight * 0.27;
-            const revealDistance = Math.max(window.innerHeight * 0.65, 1);
-            const progress =
-                (revealStart - graphSection.getBoundingClientRect().top) /
-                revealDistance;
-            scrollProgress = Math.min(1, Math.max(0, progress));
-
-            if (footer) {
-                const footerRect = footer.getBoundingClientRect();
-                const revealDistance = Math.max(footerRect.height, 1);
-                const revealProgress =
-                    (window.innerHeight - footerRect.top) / revealDistance;
-                footerProgress = Math.min(1, Math.max(0, revealProgress));
-            }
-        };
-
-        let scrollFrame = 0;
-        const handleScroll = () => {
-            if (scrollFrame) {
-                return;
-            }
-
-            scrollFrame = requestAnimationFrame(() => {
-                scrollFrame = 0;
-                updateScrollProgress();
-            });
-        };
-
-        updateViewport();
-        updateScrollProgress();
-        window.addEventListener("resize", updateViewport);
-        window.addEventListener("scroll", handleScroll, { passive: true });
-
+    // After a route change: project pages start at the top; the home page goes to
+    // the anchor in the hash (back from a project lands on its card section).
+    $effect(() => {
+        const open = slug;
+        let cancelled = false;
+        tick().then(() => {
+            if (cancelled) return;
+            const id = open ? "" : window.location.hash.slice(1);
+            const target = id ? document.getElementById(id) : null;
+            if (target) target.scrollIntoView({ behavior: "instant" });
+            else window.scrollTo({ top: 0, behavior: "instant" });
+        });
         return () => {
-            window.removeEventListener("resize", updateViewport);
-            window.removeEventListener("scroll", handleScroll);
-            cancelAnimationFrame(scrollFrame);
-            window.clearTimeout(transitionTimer);
-            window.cancelAnimationFrame(animationFrame);
-            cancelActiveScroll?.();
+            cancelled = true;
         };
     });
 
-    $: isPhoneViewport =
-        viewportWidth <= 640 ||
-        (hasCoarsePointer && viewportWidth <= 960 && viewportHeight <= 520);
-    $: isShortViewport = isPhoneViewport && viewportHeight <= 520;
+    const skip = (event) => {
+        if (!slug) return;
+        event.preventDefault();
+        document.getElementById("main")?.focus();
+    };
 
-    function getGraphOrigin() {
-        return {
-            x: 50,
-            y:
-                view === "category" && isPhoneViewport
-                    ? isShortViewport
-                        ? 43
-                        : 46
-                    : 50,
-        };
-    }
-
-    function getGraphDimensions() {
-        const graphStage =
-            typeof document === "undefined"
-                ? null
-                : document.querySelector(".graph-stage");
-
-        return {
-            width: Math.max(
-                Math.min(graphStage?.clientWidth ?? viewportWidth, 1280),
-                320,
-            ),
-            height: Math.max(graphStage?.clientHeight ?? viewportHeight, 480),
-        };
-    }
-
-    function getRadialRadii(scale = 1) {
-        const { width, height } = getGraphDimensions();
-
-        if (isPhoneViewport) {
-            const radius =
-                Math.min(
-                    width * 0.28,
-                    height * (isShortViewport ? 0.175 : 0.185),
-                    155,
-                ) * scale;
-
-            return {
-                radiusX: (radius / width) * 100,
-                radiusY: (radius / height) * 100,
-            };
-        }
-
-        const radius = Math.min(width * 0.175, height * 0.205) * scale;
-
-        return {
-            radiusX: (radius / width) * 100,
-            radiusY: (radius / height) * 100,
-        };
-    }
-
-    function positionAroundCircle(
-        index,
-        total,
-        radiusX,
-        radiusY,
-        startAngle = -Math.PI / 2,
-        origin = { x: 50, y: 50 },
-    ) {
-        const angle = startAngle + (index * Math.PI * 2) / total;
-
-        return {
-            x: origin.x + Math.cos(angle) * radiusX,
-            y: origin.y + Math.sin(angle) * radiusY,
-        };
-    }
-
-    function positionAtAngle(
-        angle,
-        radiusX,
-        radiusY,
-        origin = { x: 50, y: 50 },
-    ) {
-        return {
-            x: origin.x + Math.cos(angle) * radiusX,
-            y: origin.y + Math.sin(angle) * radiusY,
-        };
-    }
-
-    function positionAroundNode(
-        node,
-        index,
-        total,
-        radius,
-        startAngle = -Math.PI / 2,
-    ) {
-        const { width, height } = getGraphDimensions();
-        const angle = startAngle + (index * Math.PI * 2) / total;
-
-        return {
-            x: node.x + (Math.cos(angle) * radius * 100) / width,
-            y: node.y + (Math.sin(angle) * radius * 100) / height,
-        };
-    }
-
-    function constrainPosition(position, radius, margin = 8) {
-        const { width, height } = getGraphDimensions();
-        const insetX = ((radius + margin) * 100) / width;
-        const insetY = ((radius + margin) * 100) / height;
-
-        return {
-            x: clamp(insetX, position.x, 100 - insetX),
-            y: clamp(insetY, position.y, 100 - insetY),
-        };
-    }
-
-    function getOverviewPreviewRadii() {
-        const { width, height } = getGraphDimensions();
-        const { radiusX } = getRadialRadii();
-        const categoryRadius = (radiusX / 100) * width;
-        const gap = isPhoneViewport
-            ? viewportWidth <= 360
-                ? 56
-                : 60
-            : clamp(76, width * 0.066, 84);
-        const radius = Math.min(
-            categoryRadius + gap,
-            width * 0.47,
-            height * 0.42,
+    $effect(() => {
+        if (slug) return;
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const sheet = document.querySelector(".sheet");
+        const reveals = [...document.querySelectorAll("[data-reveal]")];
+        const sections = [...document.querySelectorAll("main section[id]")].filter((section) =>
+            ["software", "hardware", "practice", "contact"].includes(section.id),
         );
+        const navLinks = [...document.querySelectorAll("nav a[href^='#']")];
+        const ratios = new Map();
+        let frame = 0;
+        let revealObserver;
+        let sectionObserver;
 
-        return {
-            radiusX: (radius / width) * 100,
-            radiusY: (radius / height) * 100,
+        const setActive = (id) => {
+            for (const link of navLinks) {
+                const on = link.getAttribute("href") === `#${id}`;
+                link.classList.toggle("is-active", on);
+                if (on) link.setAttribute("aria-current", "true");
+                else link.removeAttribute("aria-current");
+            }
         };
-    }
 
-    function getOverviewNodes() {
-        const origin = getGraphOrigin();
-        const { radiusX, radiusY } = getRadialRadii();
-        const previewRadii = getOverviewPreviewRadii();
-        const startAngle = -Math.PI / 2;
-        const categoryNodes = categories.map((category, index) => {
-            const overviewAngle =
-                startAngle + (index * Math.PI * 2) / categories.length;
-
-            return {
-                ...category,
-                ...origin,
-                ...positionAtAngle(
-                    overviewAngle,
-                    radiusX,
-                    radiusY,
-                    origin,
-                ),
-                overviewAngle,
-                delay: index * 70,
-            };
-        });
-        const previewNodes = categoryNodes.flatMap((category, categoryIndex) => {
-            const previewItems = category.items.filter(
-                (item) => item.showOnOverview,
-            );
-            const angleStep =
-                category.id === "engineering"
-                    ? 0.46
-                    : isPhoneViewport
-                      ? 0.24
-                      : 0.2;
-            const edgeBias =
-                categoryIndex === 1
-                    ? 0.1
-                    : categoryIndex === 2
-                      ? isPhoneViewport
-                          ? -0.25
-                          : -0.2
-                      : 0;
-
-            return previewItems.map((item, itemIndex) => {
-                const angleOffset =
-                    (itemIndex - (previewItems.length - 1) / 2) * angleStep;
-                const previewPosition = constrainPosition(
-                    positionAtAngle(
-                        category.overviewAngle + edgeBias + angleOffset,
-                        previewRadii.radiusX,
-                        previewRadii.radiusY,
-                        origin,
-                    ),
-                    isPhoneViewport ? 21 : 27,
-                    12,
-                );
-
-                return {
-                    ...item,
-                    parentId: category.id,
-                    preview: true,
-                    ...previewPosition,
-                    delay: 210 + categoryIndex * 90 + itemIndex * 45,
-                };
-            });
-        });
-        const overviewToolNodes = previewNodes.flatMap((item, itemIndex) =>
-            (item.tools ?? []).map((tool, toolIndex) => ({
-                ...tool,
-                parentId: item.id,
-                overviewTool: true,
-                ...constrainPosition(
-                    positionAroundNode(
-                        item,
-                        toolIndex,
-                        item.tools.length,
-                        isPhoneViewport ? 29 : 35,
-                        -Math.PI / 2 + itemIndex * 0.31,
-                    ),
-                    isPhoneViewport ? 8 : 10,
-                ),
-                delay: 520 + itemIndex * 75 + toolIndex * 30,
-            })),
-        );
-
-        return [
-            { ...person, ...origin, delay: 0 },
-            ...categoryNodes,
-            ...previewNodes,
-            ...overviewToolNodes,
-        ];
-    }
-
-    function getCategoryNodes() {
-        if (!activeCategory) {
-            return [{ ...person, ...getGraphOrigin(), delay: 0 }];
-        }
-
-        const origin = getGraphOrigin();
-        const focusedItem = activeCategory.items.find(
-            (item) => item.id === focusedItemId && item.tools?.length,
-        );
-        const hasToolOrbits = activeCategory.items.some(
-            (item) => item.tools?.length,
-        );
-        const { radiusX, radiusY } = getRadialRadii(
-            focusedItem ? 1.15 : hasToolOrbits ? 1 : 0.9,
-        );
-        let itemNodes;
-
-        if (focusedItem) {
-            const siblings = activeCategory.items.filter(
-                (item) => item.id !== focusedItem.id,
-            );
-            const siblingNodes = siblings.map((item, index) => {
-                const angle =
-                    siblings.length === 1
-                        ? 0
-                        : -Math.PI / 4 +
-                          (index * Math.PI) / 2 / (siblings.length - 1);
-
-                return {
-                    ...item,
-                    parentId: activeCategory.id,
-                    ...constrainPosition(
-                        positionAtAngle(
-                            angle,
-                            radiusX,
-                            radiusY,
-                            origin,
-                        ),
-                        isPhoneViewport ? 29 : 38,
-                        12,
-                    ),
-                    contextItem: true,
-                    delay: 180 + index * 90,
-                };
-            });
-
-            itemNodes = [
-                {
-                    ...focusedItem,
-                    ...origin,
-                    parentId: activeCategory.id,
-                    focused: true,
-                    delay: 0,
-                },
-                ...siblingNodes,
-            ];
+        if (reduce) {
+            for (const node of reveals) node.classList.add("is-in");
         } else {
-            itemNodes = activeCategory.items.map((item, index) => ({
-                ...item,
-                parentId: activeCategory.id,
-                ...origin,
-                ...positionAroundCircle(
-                    index,
-                    activeCategory.items.length,
-                    radiusX,
-                    radiusY,
-                    -Math.PI / 2 + Math.PI / 4,
-                    origin,
-                ),
-                delay: 120 + index * 75,
-            }));
-        }
-
-        const toolNodes = itemNodes.flatMap((item, itemIndex) => {
-            const isFocusedBranch = item.id === focusedItem?.id;
-            const toolOrbitRadius = isFocusedBranch
-                ? isPhoneViewport
-                    ? 56
-                    : 72
-                : focusedItem
-                  ? isPhoneViewport
-                      ? 40
-                      : 48
-                  : isPhoneViewport
-                    ? viewportWidth <= 360
-                        ? 46
-                        : 48
-                    : 56;
-
-            return (item.tools ?? []).map((tool, toolIndex) => ({
-                ...tool,
-                parentId: item.id,
-                backgroundTool: Boolean(focusedItem && !isFocusedBranch),
-                ...constrainPosition(
-                    positionAroundNode(
-                        item,
-                        toolIndex,
-                        item.tools.length,
-                        toolOrbitRadius,
-                        -Math.PI / 2 + itemIndex * 0.28,
-                    ),
-                    isPhoneViewport ? 12 : 14,
-                    8,
-                ),
-                delay: 280 + itemIndex * 110 + toolIndex * 38,
-            }));
-        });
-
-        return [
-            {
-                ...person,
-                x: focusedItem ? (isPhoneViewport ? 9 : 12) : isPhoneViewport ? 10 : 15,
-                y: focusedItem ? origin.y - (isPhoneViewport ? 12 : 15) : origin.y,
-                breadcrumb: true,
-                delay: 0,
-            },
-            {
-                ...activeCategory,
-                ...(focusedItem
-                      ? {
-                          x: isPhoneViewport ? 12 : 13,
-                          y: origin.y + (isPhoneViewport ? 13 : 16),
-                      }
-                    : origin),
-                open: !focusedItem,
-                context: Boolean(focusedItem),
-                delay: 0,
-            },
-            ...itemNodes,
-            ...toolNodes,
-        ];
-    }
-
-    function getNode(id) {
-        return graphNodes.find((node) => node.id === id) ?? person;
-    }
-
-    function getRenderedNode(id) {
-        return renderedNodes.find((node) => node.id === id) ?? getNode(id);
-    }
-
-    function easeInOut(progress) {
-        return (
-            progress *
-            progress *
-            progress *
-            (progress * (progress * 6 - 15) + 10)
-        );
-    }
-
-    function progressBetween(progress, start, end) {
-        return Math.min(1, Math.max(0, (progress - start) / (end - start)));
-    }
-
-    function clamp(minimum, value, maximum) {
-        return Math.min(maximum, Math.max(minimum, value));
-    }
-
-    function getNodeDiameter(node) {
-        if (isPhoneViewport) {
-            if (node.overviewTool) {
-                return 14;
+            for (const node of reveals) {
+                const rect = node.getBoundingClientRect();
+                if (rect.top < window.innerHeight * 0.92 && rect.bottom > 0) {
+                    node.classList.add("is-in");
+                }
             }
-
-            if (node.backgroundTool) {
-                return 20;
+            document.documentElement.classList.add("enhance");
+            revealObserver = new IntersectionObserver(
+                (entries) => {
+                    for (const entry of entries) {
+                        if (!entry.isIntersecting) continue;
+                        entry.target.classList.add("is-in");
+                        revealObserver.unobserve(entry.target);
+                    }
+                },
+                { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+            );
+            for (const node of reveals) {
+                if (!node.classList.contains("is-in")) revealObserver.observe(node);
             }
-
-            if (node.preview) {
-                return viewportWidth <= 360 ? 36 : 40;
-            }
-
-            if (node.focused) {
-                return 72;
-            }
-
-            if (node.context) {
-                return 52;
-            }
-
-            if (node.kind === "tool") {
-                return viewportWidth <= 360 ? 30 : 32;
-            }
-
-            if (node.kind === "person") {
-                return node.breadcrumb ? 52 : 78;
-            }
-
-            if (node.kind === "item") {
-                return viewportWidth <= 360 ? 50 : 54;
-            }
-
-            return node.open ? 74 : 68;
         }
 
-        if (node.overviewTool) {
-            return 18;
-        }
-
-        if (node.backgroundTool) {
-            return 24;
-        }
-
-        if (node.focused) {
-            return clamp(92, viewportWidth * 0.078, 100);
-        }
-
-        if (node.context) {
-            return clamp(64, viewportWidth * 0.056, 70);
-        }
-
-        if (node.preview) {
-            return clamp(44, viewportWidth * 0.038, 48);
-        }
-
-        if (node.kind === "tool") {
-            return clamp(34, viewportWidth * 0.034, 38);
-        }
-
-        if (node.kind === "person") {
-            return node.breadcrumb
-                ? clamp(68, viewportWidth * 0.058, 76)
-                : clamp(104, viewportWidth * 0.086, 114);
-        }
-
-        if (node.kind === "item") {
-            return clamp(60, viewportWidth * 0.055, 66);
-        }
-
-        return node.open
-            ? clamp(90, viewportWidth * 0.078, 98)
-            : clamp(84, viewportWidth * 0.072, 92);
-    }
-
-    function getEdgePoints(start, end) {
-        const { width, height } = getGraphDimensions();
-        const dx = ((end.x - start.x) / 100) * width;
-        const dy = ((end.y - start.y) / 100) * height;
-        const distance = Math.max(Math.hypot(dx, dy), 1);
-        const unitX = dx / distance;
-        const unitY = dy / distance;
-        const getRadiusScale = (node) => {
-            if (node.kind !== "person") {
-                return 0.5;
-            }
-
-            const depth =
-                node.motionDepth ?? (node.breadcrumb ? 1 : 0);
-            return 0.34 * (1 - depth * 0.1);
-        };
-        const startScale = getRadiusScale(start);
-        const endScale = getRadiusScale(end);
-        const startRadius =
-            (start.motionDiameter ?? getNodeDiameter(start)) * startScale;
-        const endRadius =
-            (end.motionDiameter ?? getNodeDiameter(end)) * endScale;
-
-        return {
-            x1: start.x + (unitX * startRadius * 100) / width,
-            y1: start.y + (unitY * startRadius * 100) / height,
-            x2: end.x - (unitX * endRadius * 100) / width,
-            y2: end.y - (unitY * endRadius * 100) / height,
-        };
-    }
-
-    function animateGraphTo(nextNodes, nextEdges, oldEdges) {
-        if (!renderedNodes.length) {
-            renderedNodes = nextNodes;
-            renderedEdges = nextEdges;
-            return;
-        }
-
-        window.cancelAnimationFrame(animationFrame);
-
-        const currentById = new Map(
-            renderedNodes.map((node) => [node.id, node]),
-        );
-        const oldEdgeIds = new Set(
-            oldEdges.map((edge) => `${edge.source}:${edge.target}`),
-        );
-        const nextIds = new Set(nextNodes.map((node) => node.id));
-        const nextEdgeIds = new Set(
-            nextEdges.map((edge) => `${edge.source}:${edge.target}`),
-        );
-        const nextCenter = nextNodes.find(
-            (node) => node.id === activeCategoryId,
-        );
-        const starts = new Map();
-        const enteringCategory = view === "category";
-
-        nextNodes.forEach((node) => {
-            const current = currentById.get(node.id);
-            const parent = node.parentId
-                ? nextNodes.find((candidate) => candidate.id === node.parentId)
-                : null;
-            const origin =
-                current ??
-                (parent ??
-                (node.kind === "item" && nextCenter
-                    ? nextCenter
-                    : node.kind !== "person"
-                      ? getGraphOrigin()
-                      : node));
-
-            starts.set(node.id, {
-                x: origin.x,
-                y: origin.y,
-                opacity: current ? 1 : 0,
-                depth:
-                    current?.motionDepth ?? (current?.breadcrumb ? 1 : 0),
-                diameter:
-                    current?.motionDiameter ??
-                    getNodeDiameter(current ?? origin),
-            });
-        });
-
-        const exitingNodes = renderedNodes
-            .filter((node) => !nextIds.has(node.id))
-            .map((node) => ({ ...node, exiting: true }));
-        const exitingEdges = oldEdges
-            .filter((edge) => !nextEdgeIds.has(`${edge.source}:${edge.target}`))
-            .map((edge) => ({
-                ...edge,
-                exiting: true,
-                fixedStart: enteringCategory
-                    ? currentById.get(edge.source)
-                    : undefined,
-                fixedEnd: enteringCategory
-                    ? currentById.get(edge.target)
-                    : undefined,
-            }));
-        const startedAt = performance.now();
-        const duration = 860;
-
-        const tick = (now) => {
-            const rawProgress = Math.min(1, (now - startedAt) / duration);
-            const movingNodes = nextNodes.map((node) => {
-                const start = starts.get(node.id);
-                const itemOrder = Math.max(
-                    0,
-                    ((node.delay ?? 120) - 120) / 75,
-                );
-                const categoryOrder = Math.max(0, (node.delay ?? 0) / 70);
-                let motionStart = 0;
-                let motionEnd = 0.7;
-
-                if (enteringCategory && start.opacity === 0) {
-                    motionStart = 0.15 + itemOrder * 0.035;
-                    motionEnd = 0.8 + itemOrder * 0.018;
-                } else if (!enteringCategory) {
-                    if (node.kind === "person") {
-                        motionStart = 0.2;
-                        motionEnd = 0.82;
-                    } else if (start.opacity === 1) {
-                        motionStart = 0.2;
-                        motionEnd = 0.82;
-                    } else {
-                        motionStart = 0.42 + categoryOrder * 0.025;
-                        motionEnd = 1;
+        sectionObserver = new IntersectionObserver(
+            (entries) => {
+                for (const entry of entries) {
+                    ratios.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0);
+                }
+                let best = "";
+                let bestRatio = 0;
+                for (const [id, ratio] of ratios) {
+                    if (ratio > bestRatio) {
+                        best = id;
+                        bestRatio = ratio;
                     }
                 }
+                setActive(best);
+            },
+            { rootMargin: "-28% 0px -52% 0px", threshold: [0.1, 0.25, 0.5, 0.75] },
+        );
+        for (const section of sections) sectionObserver.observe(section);
 
-                const nodeProgress = progressBetween(
-                    rawProgress,
-                    motionStart,
-                    motionEnd,
-                );
-                const progress = easeInOut(nodeProgress);
-
-                return {
-                    ...node,
-                    x: start.x + (node.x - start.x) * progress,
-                    y: start.y + (node.y - start.y) * progress,
-                    motionDiameter:
-                        start.diameter +
-                        (getNodeDiameter(node) - start.diameter) * progress,
-                    motionDepth:
-                        start.depth +
-                        ((node.breadcrumb ? 1 : 0) - start.depth) * progress,
-                    motionOpacity:
-                        start.opacity +
-                        (1 - start.opacity) * easeInOut(nodeProgress),
-                };
+        const onScroll = () => {
+            if (frame) return;
+            frame = requestAnimationFrame(() => {
+                frame = 0;
+                const shift = Math.max(-14, Math.min(14, window.scrollY * 0.025));
+                sheet?.style.setProperty("--grid-shift", `${shift}px`);
             });
-            const fadingNodes = exitingNodes.map((node) => {
-                if (!enteringCategory && node.kind === "item") {
-                    const collapseProgress = easeInOut(
-                        progressBetween(rawProgress, 0, 0.52),
-                    );
-
-                    return {
-                        ...node,
-                        x: node.x + (50 - node.x) * collapseProgress,
-                        y: node.y + (50 - node.y) * collapseProgress,
-                        motionOpacity:
-                            1 -
-                            easeInOut(
-                                progressBetween(rawProgress, 0.12, 0.52),
-                            ),
-                    };
-                }
-
-                return {
-                    ...node,
-                    motionOpacity:
-                        1 -
-                        easeInOut(
-                            progressBetween(rawProgress, 0, 0.28),
-                        ),
-                };
-            });
-            const fadingEdges = exitingEdges.map((edge) => ({
-                ...edge,
-                motionOpacity:
-                    1 -
-                    easeInOut(
-                        progressBetween(
-                            rawProgress,
-                            enteringCategory ? 0 : 0.18,
-                            enteringCategory ? 0.28 : 0.52,
-                        ),
-                    ),
-            }));
-            const movingEdges = nextEdges.map((edge) => {
-                if (oldEdgeIds.has(`${edge.source}:${edge.target}`)) {
-                    return { ...edge, motionOpacity: 1 };
-                }
-
-                const targetNode = nextNodes.find(
-                    (node) => node.id === edge.target,
-                );
-                const itemOrder = Math.max(
-                    0,
-                    ((targetNode?.delay ?? 120) - 120) / 75,
-                );
-                const categoryOrder = Math.max(
-                    0,
-                    (targetNode?.delay ?? 0) / 70,
-                );
-                const edgeStart = enteringCategory
-                    ? 0.18 + itemOrder * 0.035
-                    : 0.55 + categoryOrder * 0.025;
-                const edgeEnd = enteringCategory
-                    ? 0.82 + itemOrder * 0.018
-                    : 1;
-                const edgeProgress = progressBetween(
-                    rawProgress,
-                    edgeStart,
-                    edgeEnd,
-                );
-
-                return {
-                    ...edge,
-                    motionOpacity: easeInOut(edgeProgress),
-                };
-            });
-
-            renderedNodes = [...movingNodes, ...fadingNodes];
-            renderedEdges = [...movingEdges, ...fadingEdges];
-
-            if (rawProgress < 1) {
-                animationFrame = window.requestAnimationFrame(tick);
-                return;
-            }
-
-            renderedNodes = nextNodes;
-            renderedEdges = nextEdges;
-            animationFrame = 0;
         };
+        if (!reduce) window.addEventListener("scroll", onScroll, { passive: true });
 
-        animationFrame = window.requestAnimationFrame(tick);
-    }
-
-    function startNavigation(update) {
-        window.clearTimeout(transitionTimer);
-        hoveredId = null;
-        isNavigating = true;
-        update();
-        transitionTimer = window.setTimeout(() => {
-            isNavigating = false;
-        }, 860);
-    }
-
-    function enterCategory(categoryId, selectedNodeId = categoryId) {
-        const category = categories.find((item) => item.id === categoryId);
-        const selectedItem = category?.items.find(
-            (item) => item.id === selectedNodeId,
-        );
-
-        startNavigation(() => {
-            returnFocusId = selectedNodeId;
-            activeCategoryId = categoryId;
-            focusedItemId = selectedItem?.tools?.length
-                ? selectedItem.id
-                : null;
-            selectedId = selectedNodeId;
-            view = "category";
-        });
-        focusElement("category-detail-title");
-    }
-
-    function returnToOverview() {
-        const focusId = returnFocusId;
-        startNavigation(() => {
-            view = "overview";
-            activeCategoryId = null;
-            focusedItemId = null;
-            selectedId = person.id;
-            returnFocusId = null;
-        });
-        if (focusId) {
-            focusElement(`node-${focusId}`);
-        }
-    }
-
-    function selectNode(node) {
-        if (node.kind === "category" && view === "overview") {
-            enterCategory(node.id);
-            return;
-        }
-
-        if (node.preview && view === "overview" && node.parentId) {
-            enterCategory(node.parentId, node.id);
-            return;
-        }
-
-        if (
-            view === "category" &&
-            node.kind === "category" &&
-            node.id === activeCategoryId &&
-            focusedItemId
-        ) {
-            startNavigation(() => {
-                focusedItemId = null;
-                selectedId = activeCategoryId;
-            });
-            return;
-        }
-
-        if (view === "category" && node.kind === "item" && node.tools?.length) {
-            startNavigation(() => {
-                focusedItemId = node.id;
-                selectedId = node.id;
-            });
-            return;
-        }
-
-        if (node.kind === "person") {
-            if (view === "category") {
-                returnToOverview();
-            }
-            selectedId = person.id;
-            return;
-        }
-
-        selectedId = node.id;
-    }
-
-    function focusElement(id) {
-        requestAnimationFrame(() => {
-            document.getElementById(id)?.focus();
-        });
-    }
-
-    function scrollToFooter(event) {
-        event.preventDefault();
-        const footer = document.getElementById("site-footer");
-        if (!footer) {
-            return;
-        }
-
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            footer.scrollIntoView({ block: "end" });
-            return;
-        }
-
-        cancelActiveScroll?.();
-
-        const start = window.scrollY;
-        const maximum =
-            document.documentElement.scrollHeight - window.innerHeight;
-        const target = Math.min(
-            maximum,
-            Math.max(
-                0,
-                start + footer.getBoundingClientRect().bottom - window.innerHeight,
-            ),
-        );
-        const distance = target - start;
-        const duration = Math.min(
-            3000,
-            Math.max(2200, Math.abs(distance) * 1.5),
-        );
-        const startedAt = performance.now();
-
-        const stop = () => {
-            window.cancelAnimationFrame(scrollAnimationFrame);
-            scrollAnimationFrame = 0;
-            document.documentElement.classList.remove("is-slow-scrolling");
-            window.removeEventListener("wheel", stop);
-            window.removeEventListener("touchstart", stop);
-            window.removeEventListener("keydown", stop);
-            window.removeEventListener("resize", stop);
-            if (cancelActiveScroll === stop) {
-                cancelActiveScroll = null;
+        return () => {
+            revealObserver?.disconnect();
+            sectionObserver.disconnect();
+            window.removeEventListener("scroll", onScroll);
+            cancelAnimationFrame(frame);
+            for (const link of navLinks) {
+                link.classList.remove("is-active");
+                link.removeAttribute("aria-current");
             }
         };
-
-        const animate = (now) => {
-            const progress = Math.min(1, (now - startedAt) / duration);
-            window.scrollTo(0, start + distance * easeInOut(progress));
-
-            if (progress < 1) {
-                scrollAnimationFrame = window.requestAnimationFrame(animate);
-            } else {
-                stop();
-            }
-        };
-
-        cancelActiveScroll = stop;
-        document.documentElement.classList.add("is-slow-scrolling");
-        window.addEventListener("wheel", stop, { passive: true });
-        window.addEventListener("touchstart", stop, { passive: true });
-        window.addEventListener("keydown", stop);
-        window.addEventListener("resize", stop);
-        scrollAnimationFrame = window.requestAnimationFrame(animate);
-    }
-
-    function handleKeydown(event) {
-        if (event.key === "Escape" && view === "category") {
-            event.preventDefault();
-            if (focusedItemId) {
-                startNavigation(() => {
-                    focusedItemId = null;
-                    selectedId = activeCategoryId;
-                });
-                return;
-            }
-            returnToOverview();
-        }
-    }
-
-    function edgeIsActive(edge) {
-        if (hoveredId) {
-            return edge.source === hoveredId || edge.target === hoveredId;
-        }
-
-        if (selectedId === person.id) {
-            return false;
-        }
-
-        return (
-            edge.target === selectedId ||
-            (view === "category" &&
-                edge.source === person.id &&
-                edge.target === activeCategoryId)
-        );
-    }
-
-    function nodeIsConnected(node) {
-        if (selectedId === person.id || node.id === selectedId) {
-            return false;
-        }
-
-        return graphEdges.some(
-            (edge) =>
-                (edge.source === node.id || edge.target === node.id) &&
-                (edge.source === selectedId || edge.target === selectedId),
-        );
-    }
-
-    function getNodeStyle(node) {
-        const accent = "#c7634a";
-        const opacity =
-            node.motionOpacity === undefined
-                ? ""
-                : ` opacity: ${node.motionOpacity};`;
-        const diameter =
-            node.motionDiameter === undefined
-                ? ""
-                : ` --node-size: ${node.motionDiameter}px;`;
-        const depth = node.motionDepth ?? (node.breadcrumb ? 1 : 0);
-        const iconOpacity = 1;
-        const iconScale = 1 - depth * 0.1;
-        return `--x: ${node.x}%; --y: ${node.y}%; --accent: ${accent}; --delay: ${node.delay}ms; --icon-opacity: ${iconOpacity}; --icon-scale: ${iconScale};${diameter}${opacity}`;
-    }
-
-    function getEdgeStyle(edge) {
-        const motionOpacity = edge.motionOpacity ?? 1;
-        const isOpenBranch =
-            view === "category" &&
-            selectedId === activeCategoryId &&
-            edge.source === activeCategoryId;
-        const selectionEmphasis =
-            selectedId !== person.id && !edgeIsActive(edge)
-                ? isOpenBranch
-                    ? 0.86
-                    : 0.58
-                : 1;
-        const hierarchyEmphasis = edge.overviewTool ? 0.52 : 1;
-
-        const edgeColor = "rgba(199, 99, 74, .42)";
-
-        return `--edge-color: ${edgeColor}; opacity: ${motionOpacity * selectionEmphasis * hierarchyEmphasis};`;
-    }
-
-    $: activeCategory = categories.find(
-        (category) => category.id === activeCategoryId,
-    );
-    $: graphNodes =
-        (viewportWidth,
-        viewportHeight,
-        activeCategoryId,
-        focusedItemId,
-        view === "overview" ? getOverviewNodes() : getCategoryNodes());
-    $: graphEdges =
-        view === "overview"
-            ? [
-                  ...categories.map((category) => ({
-                      source: person.id,
-                      target: category.id,
-                  })),
-                  ...categories.flatMap((category) =>
-                      category.items
-                          .filter((item) => item.showOnOverview)
-                          .map((item) => ({
-                              source: category.id,
-                              target: item.id,
-                          })),
-                  ),
-                  ...categories.flatMap((category) =>
-                      category.items.flatMap((item) =>
-                          (item.tools ?? []).map((tool) => ({
-                              source: item.id,
-                              target: tool.id,
-                              overviewTool: true,
-                          })),
-                      ),
-                  ),
-              ]
-            : [
-                  { source: person.id, target: activeCategoryId },
-                  ...(activeCategory?.items ?? []).map((item) => ({
-                      source: activeCategoryId,
-                      target: item.id,
-                  })),
-                  ...(activeCategory?.items ?? []).flatMap((item) =>
-                      (item.tools ?? []).map((tool) => ({
-                          source: item.id,
-                          target: tool.id,
-                      })),
-                  ),
-              ];
-    $: visibleEdges = renderedNodes.length
-        ? renderedEdges.map((edge) => {
-              const start = edge.fixedStart ?? getRenderedNode(edge.source);
-              const end = edge.fixedEnd ?? getRenderedNode(edge.target);
-
-              return {
-                  ...edge,
-                  start,
-                  end,
-                  points: getEdgePoints(start, end),
-              };
-          })
-        : [];
-    $: graphSignature = graphNodes
-        .map((node) => `${node.id}:${node.x}:${node.y}`)
-        .join("|");
-    $: if (graphSignature !== layoutSignature) {
-        layoutSignature = graphSignature;
-        animateGraphTo(graphNodes, graphEdges, previousEdges);
-        previousEdges = graphEdges;
-    }
-    $: selectedNode = getNode(selectedId);
-    $: sceneProgress = scrollProgress;
-    $: easedFooterProgress = easeInOut(footerProgress);
+    });
 </script>
 
-<svelte:window onkeydown={handleKeydown} />
 <svelte:head>
-    <title>Luis Mauel — ScopeTV1</title>
-    <meta
-        name="description"
-        content="Luis Mauel — ScopeTV1. Make the concept reality."
+    <title>{pageTitle}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+        rel="stylesheet"
     />
 </svelte:head>
 
-<main
-    id="top"
-    class:view-category={view === "category"}
-    style={`--scene-opacity: ${sceneProgress}; --scene-scale: 1; --scene-y: 0; --scene-veil-opacity: 0; --footer-opacity: ${0.2 + easedFooterProgress * 0.8}; --footer-y: ${(1 - easedFooterProgress) * 12}px;`}
->
-    <nav class="topbar" aria-label="Main navigation">
-        <div class="brand-lockup">
-            <div class="wordmark">
-                <a class="wordmark-name" href="#top" aria-label="Luis Mauel home">
-                    <span>Luis</span> Mauel
-                </a>
-                <a
-                    class="wordmark-handle"
-                    href="https://github.com/ScopeTV1"
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label="Visit ScopeTV1 on GitHub"
-                    >@ScopeTV1</a
-                >
-            </div>
+<div class="sheet">
+    <a class="skip" href={slug ? `#/p/${slug}` : "#software"} onclick={skip}>Skip to {slug ? "content" : "work"}</a>
+
+    <header class="bar">
+        <div class="bar-inner">
+            <a class="mark" href="#top">Luis Mauel</a>
+            {#if project}
+                <p class="sheet-id">{project.title}</p>
+            {/if}
+            <nav aria-label="Page">
+                <a href="#software">Software</a>
+                <a href="#hardware">Hardware</a>
+                <a href="#practice">Tools</a>
+                <a href="#contact">Contact</a>
+                <a href={person.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href={person.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            </nav>
         </div>
-        <div class="nav-links">
-            <a href="#graph">Graph</a>
-            <a
-                class="nav-contact"
-                href="https://be.linkedin.com/in/luismauel"
-                target="_blank"
-                rel="noreferrer"
-                >LinkedIn <span>↗</span></a
-            >
-            <a
-                class="nav-contact"
-                href="https://github.com/ScopeTV1"
-                target="_blank"
-                rel="noreferrer"
-                >GitHub <span>↗</span></a
-            >
-        </div>
-    </nav>
+    </header>
 
-    <section class="intro-section" aria-labelledby="intro-title">
-        <h1 id="intro-title">
-            Make the<br /><span class="hero-concept-line"><em>concept</em> reality.</span>
-        </h1>
-        <a
-            class="scroll-cue"
-            href="#site-footer"
-            onclick={scrollToFooter}
-            aria-label="Scroll to explore the graph"
-        >
-            <span>Scroll to explore</span>
-            <span class="scroll-cue-arrow">↓</span>
-        </a>
-    </section>
-
-    <section class="graph-section" id="graph" aria-labelledby="graph-title">
-        <div
-            class="graph-stage"
-            class:view-category={view === "category"}
-            aria-label="Interactive map of ScopeTV1's projects, background, and engineering practice"
-        >
-            <h2 class="sr-only" id="graph-title">Explore the connections</h2>
-
-            <div class="graph-canvas" class:is-navigating={isNavigating}>
-                <svg
-                    class="graph-lines"
-                    viewBox="0 0 100 100"
-                    preserveAspectRatio="none"
-                    aria-hidden="true"
-                >
-                    {#each visibleEdges as edge}
-                        <line
-                            style={getEdgeStyle(edge)}
-                            class:exiting={edge.exiting}
-                            class:active={edgeIsActive(edge)}
-                            class:dimmed={selectedId !== person.id &&
-                                !edgeIsActive(edge)}
-                            x1={edge.points.x1}
-                            y1={edge.points.y1}
-                            x2={edge.points.x2}
-                            y2={edge.points.y2}
-                        ></line>
-                    {/each}
-                </svg>
-
-                <div
-                    class="graph-nodes"
-                    aria-label={view === "overview"
-                        ? "Choose a category or featured item"
-                        : `Choose an item from ${activeCategory?.label}`}
-                >
-                    {#each renderedNodes as node (node.id)}
-                        <button
-                            id={`node-${node.id}`}
-                            class="graph-node {node.kind} {node.id} {node.overviewTool
-                                ? 'overview-tool'
-                                : ''} {node.backgroundTool
-                                ? 'background-tool'
-                                : ''}"
-                            class:logo-node={node.logos?.length}
-                            class:logo-pair={node.logos?.length > 1}
-                            class:preview={node.preview}
-                            class:focused={node.focused}
-                            class:context={node.context}
-                            class:active={selectedId === node.id}
-                            class:connected={nodeIsConnected(node)}
-                            class:open={node.open}
-                            class:breadcrumb={node.breadcrumb}
-                            class:exiting={node.exiting}
-                            style={getNodeStyle(node)}
-                            title={node.kind === "tool" ? node.label : undefined}
-                            aria-label={node.kind === "category"
-                                ? `Open ${node.label} category`
-                                : node.kind === "person"
-                                  ? "Return to ScopeTV1 overview"
-                                  : `Show ${node.label}`}
-                            aria-pressed={selectedId === node.id}
-                            aria-expanded={node.kind === "category"
-                                ? view === "category"
-                                : undefined}
-                            aria-controls={node.kind === "category"
-                                ? "node-detail"
-                                : undefined}
-                            aria-hidden={node.exiting || node.overviewTool
-                                ? "true"
-                                : undefined}
-                            tabindex={node.exiting || node.overviewTool
-                                ? -1
-                                : undefined}
-                            onpointerenter={() => (hoveredId = node.id)}
-                            onpointerleave={() => (hoveredId = null)}
-                            onfocus={() => (hoveredId = node.id)}
-                            onblur={() => (hoveredId = null)}
-                            onclick={() => selectNode(node)}
-                        >
-                            {#if node.kind === "person"}
-                                <span class="person-icon" aria-hidden="true">
-                                    <img
-                                        class="person-avatar"
-                                        src="/images/luis-mountain-avatar.png"
-                                        alt=""
-                                    />
-                                </span>
-                            {:else if node.logos?.length}
-                                <span class="tool-logo-lockup" aria-hidden="true">
-                                    {#each node.logos as logo}
-                                        <img class="tool-logo" src={logo} alt="" />
-                                    {/each}
-                                </span>
-                            {:else if node.icon}
-                                <span class="node-symbol" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24">
-                                        {#if node.icon === "university"}
-                                            <path d="M3 8.5 12 4l9 4.5-9 4.5-9-4.5Z"></path>
-                                            <path d="M6.5 10.5v5c3.5 2.4 7.5 2.4 11 0v-5"></path>
-                                        {:else if node.icon === "company"}
-                                            <path d="M5 21V5h9v16M14 10h5v11M3 21h18"></path>
-                                            <path d="M8 8h3M8 12h3M8 16h3M16.5 13h.01M16.5 17h.01"></path>
-                                        {:else if node.icon === "cicd"}
-                                            <path d="M7 7h9l-2.5-2.5M17 17H8l2.5 2.5"></path>
-                                            <path d="M18.5 8.5A7 7 0 0 1 17 17M5.5 15.5A7 7 0 0 1 7 7"></path>
-                                        {:else if node.icon === "testing"}
-                                            <circle cx="12" cy="12" r="8"></circle>
-                                            <path d="m8.5 12 2.2 2.2 4.8-5"></path>
-                                        {:else if node.icon === "deployment"}
-                                            <path d="M12 16V4m0 0L8 8m4-4 4 4"></path>
-                                            <path d="M5 14v5h14v-5"></path>
-                                        {/if}
-                                    </svg>
-                                </span>
-                            {:else}
-                                <span class="node-label">{node.label}</span>
-                            {/if}
-                        </button>
-                    {/each}
+    <main id="main" tabindex="-1">
+        {#if project && detail}
+            <div class="project wrap">
+                <p class="crumbs">
+                    <a href={`#${project.group}`}>← {project.groupLabel}</a>
+                </p>
+                <p class="kicker">{project.domain}</p>
+                <div class="project-head">
+                    <h1 id="project-title">{project.title}</h1>
+                    <p class="stage"><span>Stage</span> {project.stage}</p>
                 </div>
+                <p class="lede">{detail.lede}</p>
 
-                {#if view === "category"}
-                    <aside
-                        class="graph-detail"
-                        id="node-detail"
-                        aria-live="polite"
-                        aria-label="Selected node details"
-                    >
-                        <div class="detail-label">
-                            <span
-                                class="detail-dot"
-                                style="--accent: #c7634a"
-                            ></span>
-                            {selectedNode.kind === "category"
-                                ? "Thread"
-                                : "Selected"}
+                <dl class="facts">
+                    {#each detail.facts as [label, value]}
+                        <div>
+                            <dt>{label}</dt>
+                            <dd>{value}</dd>
                         </div>
-                        <div class="detail-copy">
-                            <h2 id="category-detail-title" tabindex="-1">
-                                {selectedNode.label}
-                            </h2>
-                            <p>{selectedNode.description}</p>
-                            {#if selectedNode.tags?.length}
-                                <ul
-                                    class="detail-tags"
-                                    aria-label={`${selectedNode.label} tools and themes`}
-                                >
-                                    {#each selectedNode.tags as tag}
-                                        <li>{tag}</li>
+                    {/each}
+                </dl>
+
+                {#if detail.map}
+                    {@const map = detail.map}
+                    <section class="block map-block" aria-labelledby="map-title">
+                        <h2 id="map-title">{map.title}</h2>
+                        <p class="map-note">{map.note}</p>
+                        <div class="map">
+                            <div class="map-col">
+                                <p class="map-label">{map.inputs.label}</p>
+                                <ul class="map-list">
+                                    {#each map.inputs.items as item}
+                                        <li>
+                                            <strong>{item.count}</strong>
+                                            <span>{item.name}<em>{item.detail}</em></span>
+                                        </li>
                                     {/each}
                                 </ul>
-                            {/if}
+                            </div>
+                            <div class="map-link" aria-hidden="true"></div>
+                            <div class="map-col map-core">
+                                <p class="map-label">{map.core.label}</p>
+                                <p class="map-name">{map.core.title} <span>{map.core.version}</span></p>
+                                <dl class="map-stats">
+                                    {#each map.core.stats as [num, what]}
+                                        <div><dt>{what}</dt><dd>{num}</dd></div>
+                                    {/each}
+                                </dl>
+                                <ul class="map-parts">
+                                    {#each map.core.parts as part}<li>{part}</li>{/each}
+                                </ul>
+                            </div>
+                            <div class="map-link" aria-hidden="true"></div>
+                            <div class="map-col">
+                                <p class="map-label">{map.outputs.label}</p>
+                                <ul class="map-list">
+                                    {#each map.outputs.items as item}
+                                        <li>
+                                            <span>{item.name}<em>{item.detail}</em></span>
+                                        </li>
+                                    {/each}
+                                </ul>
+                            </div>
                         </div>
-                    </aside>
+                        <dl class="map-base">
+                            {#each map.base as [label, text]}
+                                <div><dt>{label}</dt><dd>{text}</dd></div>
+                            {/each}
+                        </dl>
+                    </section>
                 {/if}
-            </div>
-        </div>
-    </section>
 
-    <footer class="site-footer" id="site-footer">
-        <span>© 2026 Luis Mauel</span>
-        <span class="footer-note">Designed with intention.</span>
-        <span class="footer-tech" aria-label="Built with Svelte">
-            <span>Built with</span>
-            <span class="footer-tech-tools" aria-hidden="true">
-                <img
-                    src="https://cdn.simpleicons.org/svelte/FF3E00"
-                    alt=""
-                />
-            </span>
-        </span>
+                {#each detail.sections as block}
+                    <section class="block">
+                        <h2>{block.heading}</h2>
+                        {#each block.paragraphs ?? [] as text}
+                            <p>{text}</p>
+                        {/each}
+                        {#if block.items}
+                            {#if block.ordered}
+                                <ol>
+                                    {#each block.items as item}<li>{item}</li>{/each}
+                                </ol>
+                            {:else}
+                                <ul>
+                                    {#each block.items as item}<li>{item}</li>{/each}
+                                </ul>
+                            {/if}
+                        {/if}
+                    </section>
+                {/each}
+
+                {#if detail.links.length}
+                    <p class="source">
+                        {#each detail.links as link}
+                            <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>
+                        {/each}
+                    </p>
+                {/if}
+
+                {#if related.length}
+                    <section class="block">
+                        <h2>Related</h2>
+                        <ul class="related">
+                            {#each related as item}
+                                <li><a href={`#/p/${item.slug}`}>{item.title}</a></li>
+                            {/each}
+                        </ul>
+                    </section>
+                {/if}
+
+                <nav class="pager" aria-label="Projects">
+                    {#if prev}
+                        <a href={`#/p/${prev.slug}`}><span>← Previous</span>{prev.title}</a>
+                    {:else}
+                        <span></span>
+                    {/if}
+                    {#if next}
+                        <a class="next" href={`#/p/${next.slug}`}><span>Next →</span>{next.title}</a>
+                    {/if}
+                </nav>
+            </div>
+        {:else}
+        <section class="hero wrap" id="top" aria-labelledby="hero-title">
+            <div class="hero-copy">
+                <h1 id="hero-title">Software meets<br /><span>hardware</span><br />in the age of AI.</h1>
+                <p class="position">{person.positioning}</p>
+            </div>
+            <a
+                class="who"
+                href={person.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Luis Mauel on GitHub: Software Engineer at BDO Belgium"
+            >
+                <picture>
+                    <source srcset={person.avatar} type="image/webp" />
+                    <img
+                        class="avatar"
+                        src={person.avatarFallback}
+                        alt="Luis Mauel on GitHub"
+                        width="460"
+                        height="460"
+                    />
+                </picture>
+                <span class="who-text">
+                    <strong>Luis Mauel</strong>
+                    <span>Software Engineer · BDO Belgium</span>
+                </span>
+                <span class="who-go" aria-hidden="true">GitHub <i>↗</i></span>
+            </a>
+        </section>
+
+        <section class="band wrap" id="software" aria-labelledby="software-title">
+            <div class="band-head reveal" data-reveal>
+                <h2 id="software-title">01 · Software</h2>
+                <p>Where my experience is today: work first, then my own projects.</p>
+            </div>
+            <ol>
+                <li>
+                    <article class="reveal" data-reveal>
+                        <p class="idx">{bdo.index}</p>
+                        <div class="body">
+                            <div class="title-row">
+                                <h3><a class="card-link" href={`#/p/${bdo.slug}`}>{bdo.title}</a></h3>
+                                <p class="stage"><span>Stage</span> {bdo.stage}</p>
+                            </div>
+                            <p class="domain">{bdo.domain}</p>
+                            <p class="summary">{bdo.body}</p>
+                            <p class="tech">{bdo.tech}</p>
+                            <p class="more" aria-hidden="true">Open page →</p>
+                        </div>
+                    </article>
+                </li>
+                {#each software as project}
+                    <li>
+                        <article class="reveal" data-reveal>
+                            <p class="idx">{project.index}</p>
+                            <div class="body">
+                                <div class="title-row">
+                                    <h3><a class="card-link" href={`#/p/${project.slug}`}>{project.title}</a></h3>
+                                    <p class="stage"><span>Stage</span> {project.stage}</p>
+                                </div>
+                                <p class="domain">{project.domain}</p>
+                                <p class="summary">{project.summary}</p>
+                                <p class="more" aria-hidden="true">Open page →</p>
+                                {#if project.href}
+                                    <p class="source">
+                                        <a href={project.href} target="_blank" rel="noopener noreferrer">{project.hrefLabel}</a>
+                                    </p>
+                                {/if}
+                            </div>
+                        </article>
+                    </li>
+                {/each}
+            </ol>
+        </section>
+
+        <section class="band wrap" id="hardware" aria-labelledby="hardware-title">
+            <div class="band-head reveal" data-reveal>
+                <h2 id="hardware-title">02 · Hardware</h2>
+                <p>
+                    Where I am heading: my own sensors, embedded systems and drones. At home I work with
+                    ESP32 boards and small circuits to learn how it all works.
+                </p>
+            </div>
+            <ol>
+                {#each hardware as project}
+                    <li>
+                        <article class="reveal" data-reveal>
+                            <p class="idx">{project.index}</p>
+                            <div class="body">
+                                <div class="title-row">
+                                    <h3><a class="card-link" href={`#/p/${project.slug}`}>{project.title}</a></h3>
+                                    <p class="stage"><span>Stage</span> {project.stage}</p>
+                                </div>
+                                <p class="domain">{project.domain}</p>
+                                <p class="summary">{project.summary}</p>
+                                <p class="more" aria-hidden="true">Open page →</p>
+                            </div>
+                        </article>
+                    </li>
+                {/each}
+            </ol>
+        </section>
+
+        <section class="band wrap" id="practice" aria-labelledby="practice-title">
+            <div class="band-head reveal" data-reveal>
+                <h2 id="practice-title">03 · Tools</h2>
+                <p>What I work with.</p>
+            </div>
+            <ul class="tools reveal" data-reveal>
+                {#each practice as item}
+                    <li>
+                        <h3>{item.label}</h3>
+                        <p>{item.value}</p>
+                    </li>
+                {/each}
+            </ul>
+        </section>
+
+        <section class="band wrap" id="contact" aria-labelledby="contact-title">
+            <div class="band-head reveal" data-reveal>
+                <h2 id="contact-title">04 · Contact</h2>
+            </div>
+            <ul class="contact reveal" data-reveal>
+                <li>
+                    <a href={person.github} target="_blank" rel="noopener noreferrer">
+                        <span>GitHub</span>
+                        <strong>{person.githubLabel}</strong>
+                    </a>
+                </li>
+                <li>
+                    <a href={person.linkedin} target="_blank" rel="noopener noreferrer">
+                        <span>LinkedIn</span>
+                        <strong>{person.linkedinLabel}</strong>
+                    </a>
+                </li>
+            </ul>
+        </section>
+        {/if}
+    </main>
+
+    <footer class="wrap">
+        <p>© 2026 Luis Mauel</p>
+        <p>@ScopeTV1</p>
+        <p>Built with Svelte</p>
     </footer>
-</main>
+</div>
+
+<style>
+    .sheet {
+        background-color: #071422;
+        background-image:
+            linear-gradient(rgba(154, 215, 255, 0.05) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(154, 215, 255, 0.05) 1px, transparent 1px),
+            linear-gradient(rgba(154, 215, 255, 0.09) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(154, 215, 255, 0.09) 1px, transparent 1px);
+        background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+        background-position:
+            0 var(--grid-shift, 0px),
+            var(--grid-shift, 0px) 0,
+            0 calc(var(--grid-shift, 0px) * 0.45),
+            calc(var(--grid-shift, 0px) * 0.45) 0;
+        color: #e7f1f8;
+        font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+        font-size: 1.0625rem;
+        line-height: 1.55;
+        min-height: 100vh;
+        overflow-wrap: break-word;
+    }
+
+    .wrap {
+        margin-inline: auto;
+        max-width: 1120px;
+        padding-inline: clamp(16px, 4vw, 48px);
+    }
+
+    .skip {
+        background: #071422;
+        color: #9ad7ff;
+        left: 16px;
+        padding: 8px 12px;
+        position: absolute;
+        top: -48px;
+        z-index: 30;
+    }
+
+    .skip:focus {
+        top: 12px;
+    }
+
+    .bar {
+        background: #071422;
+        border-bottom: 1px solid rgba(154, 215, 255, 0.35);
+        position: sticky;
+        top: 0;
+        z-index: 20;
+    }
+
+    .bar-inner {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 20px;
+        margin-inline: auto;
+        max-width: 1120px;
+        padding: 10px clamp(16px, 4vw, 48px);
+    }
+
+    .mark {
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        text-decoration: none;
+    }
+
+    .sheet-id,
+    .kicker,
+    .domain,
+    .stage,
+    .idx,
+    .tools h3,
+    .contact span,
+    footer {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+    }
+
+    .sheet-id {
+        color: #b7c9d6;
+        font-size: 0.8125rem;
+        margin: 0;
+    }
+
+    nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 4px;
+        margin-left: auto;
+    }
+
+    nav a,
+    .source a,
+    .contact a {
+        border-bottom: 1px solid transparent;
+        color: #9ad7ff;
+        display: inline-flex;
+        align-items: center;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.8125rem;
+        min-height: 44px;
+        padding: 0 8px;
+        text-decoration: none;
+    }
+
+    nav a:global(.is-active) {
+        box-shadow: inset 0 -2px 0 #9ad7ff;
+        color: #e7f1f8;
+    }
+
+    nav a:hover,
+    .source a:hover,
+    .contact a:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .hero {
+        padding-bottom: 20px;
+        padding-top: 36px;
+    }
+
+    .who {
+        align-items: center;
+        background: rgba(154, 215, 255, 0.04);
+        border: 1px solid rgba(154, 215, 255, 0.35);
+        border-radius: 18px;
+        display: inline-flex;
+        gap: 14px;
+        margin-top: 24px;
+        padding: 10px 20px 10px 10px;
+        text-decoration: none;
+        transition:
+            background-color 0.25s ease,
+            border-color 0.25s ease,
+            box-shadow 0.25s ease,
+            transform 0.25s ease;
+    }
+    .who-text {
+        display: grid;
+        line-height: 1.3;
+    }
+    .who-text strong {
+        font-size: 1.15rem;
+        font-weight: 600;
+    }
+    .who-text span {
+        color: #b7c9d6;
+    }
+    .who-text span {
+        font-size: 0.9375rem;
+    }
+    .who-go {
+        color: #9ad7ff;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.8125rem;
+        margin-left: 12px;
+        white-space: nowrap;
+    }
+    .who-go i {
+        display: inline-block;
+        font-style: normal;
+        transition: transform 0.25s ease;
+    }
+    .who:hover,
+    .who:focus-visible {
+        background: rgba(154, 215, 255, 0.1);
+        border-color: #9ad7ff;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        transform: translateY(-3px);
+    }
+    .who:hover .who-go i,
+    .who:focus-visible .who-go i {
+        transform: translate(3px, -3px);
+    }
+    .who:hover .avatar,
+    .who:focus-visible .avatar {
+        border-color: #9ad7ff;
+    }
+    .who:active {
+        transform: translateY(0);
+    }
+    .who:focus-visible {
+        outline: 2px solid #9ad7ff;
+        outline-offset: 4px;
+    }
+
+    .avatar {
+        aspect-ratio: 1;
+        background: #0d2138;
+        border: 1px solid rgba(154, 215, 255, 0.55);
+        border-radius: 16px;
+        display: block;
+        height: 72px;
+        object-fit: cover;
+        object-position: center;
+        width: 72px;
+    }
+
+    .kicker,
+    .domain {
+        color: #9ad7ff;
+        font-size: 0.8125rem;
+        letter-spacing: 0.08em;
+        margin: 0 0 12px;
+        text-transform: uppercase;
+    }
+
+    h1 {
+        font-size: clamp(2.4rem, 8.5vw, 4.6rem);
+        font-weight: 600;
+        letter-spacing: -0.045em;
+        line-height: 0.92;
+        margin: 0;
+    }
+
+    h1 span {
+        color: #9ad7ff;
+    }
+
+    .position {
+        margin: 0;
+        max-width: 40rem;
+    }
+
+
+    .position {
+        margin-top: 20px;
+    }
+
+    .summary,
+    .tech {
+        color: #d5e4ee;
+        margin: 10px 0 0;
+        max-width: 44rem;
+    }
+
+
+    dt {
+        color: #b7c9d6;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.8125rem;
+    }
+
+    dd {
+        margin: 0;
+    }
+
+    .band {
+        padding-top: 28px;
+    }
+
+    .band-head {
+        border-top: 1px solid rgba(154, 215, 255, 0.45);
+        padding-top: 16px;
+    }
+
+    h2 {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.95rem;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        margin: 0;
+        text-transform: uppercase;
+    }
+
+    .band-head p {
+        color: #b7c9d6;
+        margin: 8px 0 0;
+        max-width: 40rem;
+    }
+
+    ol,
+    .tools,
+    .contact {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    article {
+        border-bottom: 1px solid rgba(154, 215, 255, 0.22);
+        display: grid;
+        gap: 8px 16px;
+        grid-template-columns: auto minmax(0, 1fr);
+        padding: 18px 0 20px;
+        position: relative;
+    }
+
+    article::after {
+        background: #9ad7ff;
+        bottom: 0;
+        content: "";
+        height: 2px;
+        left: 0;
+        position: absolute;
+        right: 0;
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 0.4s ease;
+    }
+
+    article:hover::after,
+    article:focus-visible::after,
+    article:focus-within::after {
+        transform: scaleX(1);
+    }
+
+    article:hover .idx,
+    article:focus-visible .idx,
+    article:focus-within .idx {
+        color: #e7f1f8;
+    }
+
+    .idx {
+        color: #9ad7ff;
+        font-size: 0.875rem;
+        margin: 4px 0 0;
+    }
+
+    .title-row {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        justify-content: space-between;
+    }
+
+    h3 {
+        font-size: clamp(1.35rem, 2vw, 1.7rem);
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        line-height: 1.2;
+        margin: 0;
+    }
+
+    .domain {
+        margin: 6px 0 0;
+    }
+
+    .stage {
+        border: 1px solid rgba(154, 215, 255, 0.4);
+        color: #e7f1f8;
+        font-size: 0.8125rem;
+        letter-spacing: 0.04em;
+        margin: 0;
+        padding: 5px 8px;
+        white-space: nowrap;
+    }
+
+    .stage span {
+        color: #9ad7ff;
+        margin-right: 6px;
+    }
+
+    .tech {
+        color: #9ad7ff;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.8125rem;
+        margin: 8px 0 0;
+    }
+
+    .source {
+        margin: 12px 0 0;
+    }
+
+    .tools {
+        display: grid;
+        gap: 12px;
+        margin-top: 8px;
+    }
+
+    .tools li {
+        border-top: 1px solid rgba(154, 215, 255, 0.22);
+        padding: 12px 0;
+    }
+
+    .tools h3 {
+        color: #9ad7ff;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        margin: 0 0 6px;
+        text-transform: uppercase;
+    }
+
+    .tools p {
+        margin: 0;
+    }
+
+    .contact {
+        display: grid;
+        gap: 12px;
+        margin-top: 8px;
+    }
+
+    .contact a {
+        border: 1px solid rgba(154, 215, 255, 0.45);
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        min-height: 44px;
+        padding: 14px 16px;
+        width: 100%;
+    }
+
+    .contact strong {
+        color: #e7f1f8;
+        font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+        font-size: 1.15rem;
+        font-weight: 600;
+    }
+
+    footer {
+        color: #b7c9d6;
+        display: flex;
+        flex-wrap: wrap;
+        font-size: 0.8125rem;
+        gap: 8px 20px;
+        margin-top: 12px;
+        padding-bottom: 48px;
+        padding-top: 22px;
+    }
+
+    footer p {
+        margin: 0;
+    }
+
+    section {
+        scroll-margin-top: 11.5rem;
+    }
+
+    .card-link {
+        color: inherit;
+        text-decoration: none;
+    }
+    .card-link::after {
+        content: "";
+        inset: 0;
+        position: absolute;
+    }
+    .card-link:hover {
+        color: #9ad7ff;
+    }
+    .card-link:focus-visible {
+        outline: none;
+    }
+    article:has(.card-link:focus-visible) {
+        outline: 2px solid #9ad7ff;
+        outline-offset: 4px;
+    }
+    .source a {
+        position: relative;
+        z-index: 1;
+    }
+    .more {
+        color: #9ad7ff;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.8125rem;
+        margin: 12px 0 0;
+    }
+    article:hover .more,
+    article:focus-within .more {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+    .project {
+        padding-bottom: 24px;
+        padding-top: 28px;
+    }
+    .crumbs {
+        margin: 0 0 18px;
+    }
+    .crumbs a,
+    .related a,
+    .pager a {
+        color: #9ad7ff;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.8125rem;
+        text-decoration: none;
+    }
+    .crumbs a {
+        align-items: center;
+        display: inline-flex;
+        min-height: 44px;
+    }
+    .crumbs a:hover,
+    .related a:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+    .project-head {
+        align-items: flex-end;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 24px;
+        justify-content: space-between;
+    }
+    .project h1 {
+        font-size: clamp(2.2rem, 6vw, 4rem);
+        line-height: 1;
+    }
+    .lede {
+        color: #e7f1f8;
+        font-size: 1.2rem;
+        line-height: 1.5;
+        margin: 22px 0 0;
+        max-width: 46rem;
+    }
+    .facts {
+        border: 1px solid rgba(154, 215, 255, 0.45);
+        display: grid;
+        margin: 28px 0 0;
+        padding: 6px 16px;
+    }
+    .facts > div {
+        border-top: 1px solid rgba(154, 215, 255, 0.22);
+        display: grid;
+        gap: 2px 16px;
+        padding: 10px 0;
+    }
+    .facts > div:first-child {
+        border-top: 0;
+    }
+    .block {
+        margin-top: 36px;
+        max-width: 46rem;
+    }
+    .block p {
+        color: #d5e4ee;
+        margin: 12px 0 0;
+    }
+    .block ul,
+    .block ol {
+        color: #d5e4ee;
+        margin: 12px 0 0;
+        padding-left: 1.3rem;
+    }
+    .block ul {
+        list-style: square;
+    }
+    .block ol {
+        list-style: decimal;
+    }
+    .block li {
+        margin-top: 8px;
+        padding-left: 4px;
+    }
+    .block li::marker {
+        color: #9ad7ff;
+    }
+    .block ul.related {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 8px;
+        list-style: none;
+        padding: 0;
+    }
+    .block ul.related li {
+        margin: 0;
+        padding: 0;
+    }
+    .related a {
+        align-items: center;
+        border: 1px solid rgba(154, 215, 255, 0.45);
+        display: inline-flex;
+        min-height: 44px;
+        padding: 0 14px;
+    }
+    .project > .source {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 24px;
+    }
+    .pager {
+        border-top: 1px solid rgba(154, 215, 255, 0.45);
+        display: grid;
+        gap: 12px;
+        grid-template-columns: 1fr 1fr;
+        margin: 48px 0 0;
+        padding-top: 16px;
+    }
+    .pager a {
+        color: #e7f1f8;
+        display: block;
+        font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+        font-size: 1.1rem;
+        font-weight: 600;
+        padding: 6px 0;
+    }
+    .pager a span {
+        color: #9ad7ff;
+        display: block;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.8125rem;
+        font-weight: 400;
+    }
+    .pager a:hover {
+        color: #9ad7ff;
+    }
+    .pager .next {
+        grid-column: 2;
+        text-align: right;
+    }
+    .block.map-block {
+        max-width: none;
+    }
+    .map-note {
+        color: #b7c9d6;
+        font-size: 0.9375rem;
+    }
+    .map {
+        align-items: stretch;
+        display: grid;
+        gap: 12px;
+        grid-template-columns: minmax(0, 1fr);
+        margin-top: 18px;
+    }
+    .map-col {
+        border: 1px solid rgba(154, 215, 255, 0.45);
+        padding: 14px 16px 16px;
+    }
+    .map-core {
+        background: rgba(154, 215, 255, 0.06);
+        border-color: #9ad7ff;
+    }
+    .map-label {
+        color: #9ad7ff !important;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.8125rem;
+        letter-spacing: 0.08em;
+        margin: 0 0 10px !important;
+        text-transform: uppercase;
+    }
+    .block ul.map-list,
+    .block ul.map-parts {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+    .map-list li {
+        align-items: baseline;
+        border-top: 1px solid rgba(154, 215, 255, 0.22);
+        display: flex;
+        gap: 12px;
+        margin: 0;
+        padding: 9px 0;
+    }
+    .map-list li:first-child {
+        border-top: 0;
+        padding-top: 0;
+    }
+    .map-list strong {
+        color: #9ad7ff;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 1.1rem;
+        min-width: 1.6rem;
+        text-align: right;
+    }
+    .map-list span {
+        color: #e7f1f8;
+        display: grid;
+    }
+    .map-list em {
+        color: #b7c9d6;
+        font-size: 0.875rem;
+        font-style: normal;
+    }
+    .block p.map-name {
+        color: #e7f1f8;
+        font-size: 1.35rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        margin: 0;
+    }
+    .map-name span {
+        color: #9ad7ff;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.8125rem;
+        font-weight: 400;
+    }
+    .map-stats {
+        display: grid;
+        gap: 8px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin: 14px 0;
+    }
+    .map-stats > div {
+        border: 1px solid rgba(154, 215, 255, 0.3);
+        padding: 8px 10px;
+    }
+    .map-stats dt {
+        font-size: 0.75rem;
+        order: 2;
+    }
+    .map-stats > div {
+        display: flex;
+        flex-direction: column;
+    }
+    .map-stats dd {
+        color: #e7f1f8;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 1.35rem;
+        order: 1;
+    }
+    .map-parts li {
+        color: #d5e4ee;
+        font-size: 0.9375rem;
+        margin: 0;
+        padding: 6px 0 6px 14px;
+        position: relative;
+    }
+    .map-parts li::before {
+        color: #9ad7ff;
+        content: "+";
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        left: 0;
+        position: absolute;
+    }
+    .map-link {
+        align-self: center;
+        color: #9ad7ff;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        height: 24px;
+        justify-self: center;
+        position: relative;
+        width: 2px;
+    }
+    .map-link::before {
+        border-left: 2px dashed rgba(154, 215, 255, 0.6);
+        content: "";
+        height: 100%;
+        left: 0;
+        position: absolute;
+    }
+    .map-link::after {
+        content: "↓";
+        font-size: 0.9rem;
+        left: -4px;
+        position: absolute;
+        top: 100%;
+        transform: translateY(-60%);
+    }
+    .map-base {
+        border-top: 1px solid rgba(154, 215, 255, 0.45);
+        display: grid;
+        gap: 0;
+        margin: 18px 0 0;
+    }
+    .map-base > div {
+        border-bottom: 1px solid rgba(154, 215, 255, 0.22);
+        display: grid;
+        gap: 2px 16px;
+        padding: 10px 0;
+    }
+    .map-base dd {
+        color: #d5e4ee;
+    }
+    @media (max-width: 560px) {
+        nav {
+            gap: 0;
+            justify-content: space-between;
+            margin-left: 0;
+            width: 100%;
+        }
+        nav a {
+            font-size: 0.6875rem;
+            padding: 0 2px;
+        }
+    }
+
+    @media (min-width: 720px) {
+        .map-base > div {
+            grid-template-columns: 8rem minmax(0, 1fr);
+        }
+        .facts > div {
+            grid-template-columns: 11rem minmax(0, 1fr);
+        }
+
+        .tools {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .contact {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @media (min-width: 960px) {
+        .map {
+            grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1.25fr) 36px minmax(0, 1fr);
+        }
+        .map-link {
+            height: 2px;
+            width: 100%;
+        }
+        .map-link::before {
+            border-left: 0;
+            border-top: 2px dashed rgba(154, 215, 255, 0.6);
+            height: 0;
+            width: 100%;
+        }
+        .map-link::after {
+            content: "→";
+            left: auto;
+            right: -2px;
+            top: -0.65em;
+            transform: none;
+        }
+    }
+    @media (min-width: 900px) {
+        .hero {
+            align-items: center;
+            display: grid;
+            gap: 56px;
+            grid-template-columns: minmax(0, 1fr) 280px;
+            padding-bottom: 36px;
+            padding-top: 56px;
+        }
+        .who {
+            align-items: stretch;
+            border-radius: 20px;
+            display: grid;
+            gap: 14px 0;
+            grid-template-columns: minmax(0, 1fr) auto;
+            margin-top: 0;
+            padding: 12px 12px 16px;
+        }
+        .who picture {
+            grid-column: 1 / -1;
+        }
+        .who-text {
+            display: contents;
+            padding-left: 0;
+        }
+        .who-text strong {
+            grid-column: 1;
+            padding-left: 4px;
+        }
+        .who-text span {
+            grid-column: 1 / -1;
+            grid-row: 3;
+            padding-left: 4px;
+        }
+        .who .avatar {
+            aspect-ratio: 1;
+            border-radius: 12px;
+            height: auto;
+            object-position: 50% 70%;
+            width: 100%;
+        }
+        .who-go {
+            align-self: center;
+            grid-column: 2;
+            grid-row: 2;
+            margin: 0;
+            padding-right: 4px;
+        }
+    }
+
+    @media (min-width: 1500px) {
+        .sheet {
+            font-size: 1.1875rem;
+        }
+        .wrap,
+        .bar-inner {
+            max-width: 1360px;
+        }
+        .hero {
+            grid-template-columns: minmax(0, 1fr) 300px;
+            padding-top: 80px;
+        }
+        .hero h1 {
+            font-size: 6rem;
+        }
+        .band-head p,
+        .summary,
+        .tech,
+        .position {
+            max-width: 52rem;
+        }
+    }
+
+    @media (min-width: 1000px) {
+        section {
+            scroll-margin-top: 6rem;
+        }
+
+        .tools {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+    }
+</style>
