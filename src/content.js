@@ -3,14 +3,18 @@
  * No client, project, or system names beyond that paragraph.
  * No family, legal, or home-network details.
  *
+ * Direction (Luis, 2026-12-15): software experience first, hardware as the
+ * direction he is moving in (his own sensors, embedded systems, drones; IT
+ * hardware, not CAD modelling). One hardware project is shown: the Recon Plane.
+ * ESP32 circuits, the FPV quad and the fuselage CAD are left off for now.
+ *
  * TODO (not rendered):
+ * - Dates and measurable results for the BDO role
+ * - Language levels, degree title and dates, email and phone
  * - Recon Plane photos and a public build log
- * - Fuselage print photos
- * - ESP32 wiring notes and a public repo
- * - FPV parts list
  * - KLJ public URL
- * - Thesis abstract in his own words
- * - What the home server automates
+ * - Thesis abstract and results in his own words
+ * - Sub pages (details.js) for the home server draw on private notes: check before publishing
  */
 
 export const person = {
@@ -20,52 +24,17 @@ export const person = {
     githubLabel: "github.com/ScopeTV1",
     linkedin: "https://be.linkedin.com/in/luismauel",
     linkedinLabel: "linkedin.com/in/luismauel",
-    tagline: "Make the concept reality.",
+    tagline: "Software meets hardware in the age of AI.",
     role: "Software Engineer at BDO Belgium.",
     positioning:
-        "Software engineer becoming a hardware and software engineer by building real projects.",
-    status: "Aircraft work is in design. One ESP32 circuit is bench-tested.",
-    avatar: `${import.meta.env.BASE_URL}images/luis-avatar.webp`,
-    avatarFallback: `${import.meta.env.BASE_URL}images/luis-avatar.jpg`,
+        "I build software for a living and I am learning to build the hardware too: my own sensors, embedded systems and drones.",
+    avatar: `${import.meta.env.BASE_URL}images/luis-github.webp`,
+    avatarFallback: `${import.meta.env.BASE_URL}images/luis-github.jpg`,
 };
 
-export const hardware = [
-    {
-        index: "01",
-        title: "Recon Plane",
-        domain: "Drones · Robotics",
-        stage: "Design",
-        summary:
-            "Modular RC plane in FreeCAD and SolidCraft, from materials I already have: about 850 mm fuselage, folded foam-board wings, and a DIY Nano ESP32 controller. The geometry is not settled, and it has not been ordered or flown.",
-    },
-    {
-        index: "02",
-        title: "Fuselage Segment",
-        domain: "CAD",
-        stage: "Design",
-        summary:
-            "PLA tube for the plane, modeled in SolidCraft. v2 is Ø70 × 80 mm, about 59 g, drawn and not printed. An 850 mm stack is about 604 g as drawn, or about 454 g with thinner walls.",
-    },
-    {
-        index: "03",
-        title: "ESP32 Rust",
-        domain: "Hardware · ESP32",
-        stage: "Bench-tested",
-        summary:
-            "Rust on a Nano ESP32 (ESP32-S3). A 0–1000 counter runs through a 74HC595 into a four-digit display. A tilt sensor, LEDs, servo PWM, ADC, and an I2C IMU come after this circuit.",
-    },
-    {
-        index: "04",
-        title: "FPV drone",
-        domain: "Drones · Robotics",
-        stage: "Design",
-        summary:
-            "A 5-inch FPV quad, set aside for the plane. No parts have been bought.",
-    },
-];
-
 export const bdo = {
-    index: "05",
+    index: "01",
+    slug: "bdo",
     title: "Work at BDO",
     domain: "Software",
     stage: "Production",
@@ -75,7 +44,8 @@ export const bdo = {
 
 export const software = [
     {
-        index: "06",
+        index: "02",
+        slug: "klj-eynatten",
         title: "KLJ Eynatten",
         domain: "Software",
         stage: "Production",
@@ -83,7 +53,8 @@ export const software = [
             "KLJ youth-group site, live on Cloudflare Workers. SvelteKit 2, Svelte 5, Tailwind 4, daisyUI, Drizzle, D1. Simpler than the old site.",
     },
     {
-        index: "07",
+        index: "03",
+        slug: "masters-thesis",
         title: "Master's thesis",
         domain: "Software · ML",
         stage: "Complete",
@@ -93,7 +64,8 @@ export const software = [
         hrefLabel: "Master_Thesis on GitHub",
     },
     {
-        index: "08",
+        index: "04",
+        slug: "home-server",
         title: "Home server / Home Assistant",
         domain: "Software",
         stage: "In use",
@@ -101,17 +73,40 @@ export const software = [
     },
 ];
 
-export const practice = [
-    { label: "Drawing", value: "FreeCAD, SolidCraft" },
-    { label: "Print", value: "Bambu A1, PLA" },
-    { label: "Embedded", value: "Rust, Nano ESP32 (ESP32-S3), 74HC595" },
+export const hardware = [
     {
-        label: "Own sites",
-        value: "SvelteKit, Vite, Tailwind, daisyUI, Drizzle, Cloudflare Workers, D1",
+        index: "05",
+        slug: "home-sensors",
+        title: "Own sensors for the home",
+        domain: "Sensors · Embedded",
+        stage: "Planned",
+        summary:
+            "My own light, temperature and motion sensors for the home, on ESP32 boards, reporting into my home server alongside the Zigbee network I already run. The same building blocks carry over to production environments. Some parts are on hand, nothing is built yet.",
     },
     {
-        label: "Data",
+        index: "06",
+        slug: "recon-plane",
+        title: "Recon Plane",
+        domain: "Drones · Robotics",
+        stage: "Design",
+        summary:
+            "A modular RC plane around a DIY Nano ESP32 controller, from materials I already have: about 850 mm fuselage and folded foam-board wings. Sensors, a camera and autonomy come after the first flight. The geometry is not settled, and it has not been ordered or flown.",
+    },
+];
+
+export const practice = [
+    { label: "Web", value: "React, Svelte, SvelteKit, Tailwind, daisyUI" },
+    { label: "Cloud and data stores", value: "Azure, Cloudflare Workers, D1, Drizzle, SQL" },
+    {
+        label: "Data science",
         value: "Python, pandas, scikit-learn, XGBoost, statsmodels",
     },
     { label: "Git", value: "Git, GitHub" },
+];
+
+/** Home-page order, also the order of the previous / next links on sub pages. */
+export const projects = [
+    { ...bdo, summary: bdo.body, group: "software", groupLabel: "Software" },
+    ...software.map((p) => ({ ...p, group: "software", groupLabel: "Software" })),
+    ...hardware.map((p) => ({ ...p, group: "hardware", groupLabel: "Hardware" })),
 ];
